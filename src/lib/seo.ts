@@ -291,7 +291,7 @@ export function buildHomeJsonLd() {
         alternateName: 'FANG Zine Maker',
         url: SITE_URL,
         description: SITE_DESCRIPTION,
-        image: `${SITE_URL}/og-image.png`,
+        image: `${SITE_URL}/og-image.jpg`,
         applicationCategory: 'DesignApplication',
         applicationSubCategory: 'Zine Maker',
         operatingSystem: 'Any (Web Browser)',
