@@ -189,13 +189,19 @@ export default function ZineDesk({
               Templates
             </Link>
             <Link
+              href="/photo-dump-maker"
+              className="underline underline-offset-2 hover:text-[#111]"
+            >
+              Photo Dump
+            </Link>
+            <Link
               href="/instagram-carousel-maker"
               className="underline underline-offset-2 hover:text-[#111]"
             >
               IG Carousel
             </Link>
             <Link href="/foldy-zine-maker" className="underline underline-offset-2 hover:text-[#111]">
-              A4 Foldy Guide
+              Foldy Guide
             </Link>
             <Link href="/compare" className="underline underline-offset-2 hover:text-[#111]">
               Compare

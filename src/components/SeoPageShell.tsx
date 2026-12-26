@@ -11,8 +11,9 @@ interface SeoPageShellProps {
 const NAV_LINKS = [
   { href: '/', label: 'Open App' },
   { href: '/templates', label: 'Templates' },
+  { href: '/photo-dump-maker', label: 'Photo Dump' },
   { href: '/instagram-carousel-maker', label: 'IG Carousel' },
-  { href: '/foldy-zine-maker', label: 'A4 Foldy Guide' },
+  { href: '/foldy-zine-maker', label: 'Foldy Guide' },
   { href: '/compare', label: 'Compare' },
   { href: '/what-is-a-zine', label: 'What Is a Zine?' },
 ];
@@ -85,6 +86,12 @@ export default function SeoPageShell({
             </Link>
             <Link href="/templates" className="underline underline-offset-4 hover:text-[#ff4d00]">
               Templates
+            </Link>
+            <Link
+              href="/photo-dump-maker"
+              className="underline underline-offset-4 hover:text-[#ff4d00]"
+            >
+              Photo Dump
             </Link>
             <Link
               href="/instagram-carousel-maker"

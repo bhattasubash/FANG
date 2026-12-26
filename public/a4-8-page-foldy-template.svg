@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 840" width="297mm" height="210mm" role="img" aria-labelledby="title desc">
+  <title id="title">FANG XP Blank A4 8-Page Foldy Zine Template</title>
+  <desc id="desc">Single-sheet landscape 8-page mini-zine imposition map. Top row upside down: 5, 4, 3, 2. Bottom row upright: 6, 7, 8 (Back Cover), 1 (Front Cover). Cut only along the center horizontal line between columns 2 and 3.</desc>
+
+  <!-- Printable A4 Landscape Sheet Background -->
+  <rect width="1188" height="840" fill="#FFFFFF" />
+
+  <!-- Outer Margin Frame (safe print area) -->
+  <rect x="24" y="24" width="1140" height="792" fill="none" stroke="#111111" stroke-width="2" />
+
+  <!-- Subtle Fold Lines (Vertical quarters: x=309, x=594, x=879) -->
+  <line x1="309" y1="24" x2="309" y2="816" stroke="#8C877D" stroke-width="1.5" stroke-dasharray="10,8" />
+  <line x1="594" y1="24" x2="594" y2="816" stroke="#8C877D" stroke-width="1.5" stroke-dasharray="10,8" />
+  <line x1="879" y1="24" x2="879" y2="816" stroke="#8C877D" stroke-width="1.5" stroke-dasharray="10,8" />
+
+  <!-- Horizontal Fold Lines (outer quarters stay FOLD ONLY) -->
+  <line x1="24" y1="420" x2="309" y2="420" stroke="#8C877D" stroke-width="1.5" stroke-dasharray="10,8" />
+  <line x1="879" y1="420" x2="1164" y2="420" stroke="#8C877D" stroke-width="1.5" stroke-dasharray="10,8" />
+
+  <!-- CENTER CUT LINE ONLY (between columns 2 and 3, x=309 to x=879) -->
+  <line x1="309" y1="420" x2="879" y2="420" stroke="#FF4D00" stroke-width="4" stroke-dasharray="14,7" />
+  <rect x="430" y="401" width="328" height="38" fill="#FFFFFF" stroke="#FF4D00" stroke-width="2" />
+  <text x="594" y="425" text-anchor="middle" font-family="Courier New, monospace" font-size="14" font-weight="700" fill="#FF4D00">&#x2702; CUT HERE ONLY (MIDDLE 2 PANELS)</text>
+
+  <!-- TOP ROW (UPSIDE DOWN 180°): 5 | 4 | 3 | 2 -->
+  <!-- Panel 5 (col 1, row 1) -->
+  <g transform="translate(166.5, 222) rotate(180)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">5</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 5 (UPSIDE DOWN)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 4 (col 2, row 1) -->
+  <g transform="translate(451.5, 222) rotate(180)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">4</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 4 (UPSIDE DOWN)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 3 (col 3, row 1) -->
+  <g transform="translate(736.5, 222) rotate(180)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">3</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 3 (UPSIDE DOWN)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 2 (col 4, row 1) -->
+  <g transform="translate(1021.5, 222) rotate(180)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">2</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 2 (UPSIDE DOWN)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- BOTTOM ROW (UPRIGHT 0°): 6 | 7 | 8 (Back) | 1 (Front) -->
+  <!-- Panel 6 (col 1, row 2) -->
+  <g transform="translate(166.5, 618)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">6</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 6 (UPRIGHT)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 7 (col 2, row 2) -->
+  <g transform="translate(451.5, 618)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">7</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#5B5A52">PAGE 7 (UPRIGHT)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 8 Back Cover (col 3, row 2) -->
+  <g transform="translate(736.5, 618)">
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#111111">8</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#245EDC">BACK COVER (UPRIGHT)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#8C877D">top of page &#x2191;</text>
+  </g>
+
+  <!-- Panel 1 Front Cover (col 4, row 2) -->
+  <g transform="translate(1021.5, 610)">
+    <rect x="-126" y="-170" width="252" height="328" fill="#F9F7F2" stroke="#111111" stroke-width="2" />
+    <text x="0" y="-12" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#FF4D00">1</text>
+    <text x="0" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#111111">FRONT COVER (UPRIGHT)</text>
+    <text x="0" y="58" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#5B5A52">top of page &#x2191;</text>
+  </g>
+
+  <!-- Footer Label -->
+  <text x="40" y="800" font-family="Courier New, monospace" font-size="11" fill="#5B5A52">PRINT LANDSCAPE AT 100% SCALE (A4 OR US LETTER) · DASHED GRAY = FOLD · DASHED ORANGE = CUT</text>
+  <text x="1148" y="800" text-anchor="end" font-family="Courier New, monospace" font-size="11" font-weight="700" fill="#111111">FANG XP · zinefang.vercel.app</text>
+</svg>

@@ -10,14 +10,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Best Free Zine Makers Compared (2026)',
+  title: 'Best Free Zine & Photo Dump Makers Compared (2026)',
   description:
-    'Honest comparison of FANG XP vs Dirty Little Zine, Zineroo, Zeenster, The ZineArranger, and Flipsnack across print formats, Instagram exports, pricing, and privacy.',
+    'Honest comparison of FANG XP vs Fanzines.app, ShotEasy, Dirty Little Zine, Zineroo, Zeenster, Dump.cam, The ZineArranger, Figma, Canva, Heyzine, and Flipsnack.',
   alternates: { canonical: '/compare' },
   openGraph: {
-    title: 'Best Free Zine Makers Compared (2026) | FANG XP',
+    title: 'Best Free Zine & Photo Dump Makers Compared (2026) | FANG XP',
     description:
-      'Compare browser zine makers by one-sheet A4 printing, 4:5 Instagram carousel exports, auto-layout templates, pricing, and local-first privacy.',
+      'Compare 12 browser zine and photo dump makers across A4/US Letter printing, 4:5 Instagram carousels, auto-layout templates, pricing, and privacy.',
     url: `${SITE_URL}/compare`,
   },
 };
@@ -92,7 +92,7 @@ export default function ComparePage() {
           <h2 className="font-serif text-2xl">Pick FANG XP when…</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#333]">
             <li>You are starting from 3 to 8 phone photos or a weekend photo dump.</li>
-            <li>You want 4:5 Instagram carousels, 9:16 stories, and an A4 foldy sheet.</li>
+            <li>You want 4:5 Instagram carousels, 9:16 stories, and A4 or US Letter foldy sheets.</li>
             <li>You prefer 7 editorial templates and one-tap Shuffle over manual box dragging.</li>
             <li>You want zero login and 100% browser-only privacy.</li>
           </ul>
@@ -100,10 +100,12 @@ export default function ComparePage() {
         <div className="border-2 border-[#111111] bg-white p-5">
           <h2 className="font-serif text-2xl">Pick another tool when…</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#333]">
-            <li>You need print-shop CMYK, bleeds, or multi-page saddle-stitched specs: Zineroo.</li>
-            <li>You already designed a multi-page PDF and just need imposition: The ZineArranger.</li>
-            <li>You need hosted team flipbooks with embeds and analytics: Flipsnack.</li>
-            <li>You only want a simple US Letter 8-page manual foldy PDF: Dirty Little Zine.</li>
+            <li>You need print-shop CMYK, bleeds, or saddle-stitched/trifold specs: Zineroo.</li>
+            <li>You want manual 8-page cut/fold PDFs with guides: Fanzines.app or Dirty Little Zine.</li>
+            <li>You only want social polaroid scatter for up to 12 shots: ShotEasy or Dump.cam.</li>
+            <li>You already built a PDF and need custom imposition: The ZineArranger.</li>
+            <li>You design manually in pro tools or stock suites: Figma Zine Maker plugin or Canva.</li>
+            <li>You need hosted flipbooks or team analytics: Heyzine (ad-free free tier) or Flipsnack.</li>
           </ul>
         </div>
       </section>

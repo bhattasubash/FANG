@@ -97,6 +97,25 @@ export const ZINE_HISTORY_FAQS = [
   },
 ];
 
+export const PHOTO_DUMP_FAQS = [
+  {
+    q: 'What makes a photo dump zine maker different from a grid collage app?',
+    a: 'Grid apps drop photos into identical squares. FANG XP applies editorial magazine layouts, deterministic Shuffle chaos, film/paper grain textures, and optional captions—turning 3 to 8 shots into an issue you can post as a 4:5 carousel or print as an 8-page foldy zine.',
+  },
+  {
+    q: 'How is FANG XP different from ShotEasy Photo Dump Maker or Dump.cam?',
+    a: 'ShotEasy and Dump.cam focus strictly on digital social photo-dump layouts. FANG XP keeps the same login-free, local-first browser privacy and adds 7 magazine-inspired templates plus one-sheet A4 and US Letter 8-page foldy print export from the same issue.',
+  },
+  {
+    q: 'Can I make a photo dump on my phone without signing up?',
+    a: 'Yes. FANG XP runs directly in mobile and desktop browsers with no account, no app install, and no cloud uploads.',
+  },
+  {
+    q: 'What file types and photo counts are supported?',
+    a: 'You can drop 3 to 8 JPG, PNG, or WebP photos per issue, or test the Shuffle engine immediately with the built-in 6-photo sample roll.',
+  },
+];
+
 export const COMPETITOR_ROWS = [
   {
     name: 'FANG XP',
@@ -107,6 +126,26 @@ export const COMPETITOR_ROWS = [
     autoLayout: 'Yes (7 templates + Shuffle)',
     privacy: '100% local-first (IndexedDB)',
     bestFor: 'Turning 3–8 camera-roll photos into IG dumps & printable zines in <60s',
+  },
+  {
+    name: 'Fanzines.app',
+    focus: 'Single-sheet folded zine + social carousel ZIP',
+    pricing: 'Free (no account)',
+    socialExport: 'Digital PDF & image ZIP for carousels',
+    printExport: 'A4 & US Letter 8-page fold-and-cut PDF',
+    autoLayout: 'Manual panel layouts',
+    privacy: 'Browser-based',
+    bestFor: 'Clean 8-page print-and-cut PDFs with cut/fold guides and social ZIPs',
+  },
+  {
+    name: 'ShotEasy Photo Dump Maker',
+    focus: 'Scrapbook / polaroid social photo dump tool',
+    pricing: 'Free (no sign-up)',
+    socialExport: 'PNG / ZIP carousels (up to 12 photos)',
+    printExport: 'None (social-only)',
+    autoLayout: 'Preset scrapbook & film-strip layouts',
+    privacy: '100% local-first in browser',
+    bestFor: 'Social-only polaroid scatter and film-strip photo dumps (up to 12 shots)',
   },
   {
     name: 'Dirty Little Zine',
@@ -139,6 +178,16 @@ export const COMPETITOR_ROWS = [
     bestFor: 'Experimenting with accordion and 20-page saddle-stitched formats',
   },
   {
+    name: 'Dump.cam',
+    focus: 'Template-driven social photo dump maker',
+    pricing: 'Free tier',
+    socialExport: 'Swipeable social sequences',
+    printExport: 'None (social-only)',
+    autoLayout: 'Preset dump templates ("Month in Files")',
+    privacy: 'Web-based',
+    bestFor: 'Quick diary-style social photo dump sequences without print output',
+  },
+  {
     name: 'The ZineArranger',
     focus: 'PDF imposition utility (itch.io)',
     pricing: 'Free',
@@ -147,6 +196,36 @@ export const COMPETITOR_ROWS = [
     autoLayout: 'Imposes existing PDF pages',
     privacy: 'Browser-based',
     bestFor: 'Re-arranging an already-designed multi-page PDF for home printing',
+  },
+  {
+    name: 'Figma Zine Maker Plugin',
+    focus: 'Spread imposition inside Figma',
+    pricing: 'Free plugin (Figma account required)',
+    socialExport: 'Via Figma manual export',
+    printExport: 'Double-sided cut-and-fold printer sheets',
+    autoLayout: 'Manual Figma frames + imposition',
+    privacy: 'Cloud-hosted (Figma)',
+    bestFor: 'Designers already building custom zine spreads inside Figma',
+  },
+  {
+    name: 'Canva',
+    focus: 'General drag-and-drop design suite',
+    pricing: 'Free tier + Pro subscription',
+    socialExport: 'PNG / JPG / PDF (account required)',
+    printExport: 'Custom A4/Letter grids (manual fold math)',
+    autoLayout: 'Manual drag-and-drop templates',
+    privacy: 'Cloud-hosted',
+    bestFor: 'Full custom graphic design with large stock & sticker libraries',
+  },
+  {
+    name: 'Heyzine',
+    focus: 'PDF-to-flipbook publishing tool',
+    pricing: 'Free (up to 5 flipbooks, no ads) + paid',
+    socialExport: 'Shareable web flipbook link',
+    printExport: 'Takes existing PDF input',
+    autoLayout: 'None (viewer only)',
+    privacy: 'Cloud-hosted',
+    bestFor: 'Turning an exported PDF zine into a clean, ad-free flipbook link',
   },
   {
     name: 'Flipsnack',
