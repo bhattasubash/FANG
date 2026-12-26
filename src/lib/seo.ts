@@ -4,9 +4,9 @@ const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://zinefang.ver
 
 export const SITE_URL = rawUrl.replace(/\/+$/, '');
 export const SITE_NAME = 'FANG XP';
-export const SITE_TITLE = 'FANG XP — Free Digital Zine & Photo Dump Maker (No Login)';
+export const SITE_TITLE = 'FANG XP — Free Online & Digital Zine Maker (No Login)';
 export const SITE_DESCRIPTION =
-  'Free browser-based digital zine maker. Drop 3 to 8 photos, pick a template, hit shuffle, and export 4:5 IG carousels, 9:16 stories, or A4 & US Letter foldy zines.';
+  'Free online zine maker in your browser. Drop 3 to 8 photos, pick a zine template, hit shuffle, and export 4:5 IG carousels, 9:16 stories, or 8-page A4 & US Letter foldy zines.';
 export const CANONICAL_DEFINITION =
   'FANG XP is a free, browser-based digital zine maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 or US Letter 8-page foldy zines with no login or cloud uploads.';
 
@@ -41,6 +41,14 @@ export const CORE_FAQS = [
   {
     q: 'How is FANG XP different from Dirty Little Zine or Zineroo?',
     a: 'Dirty Little Zine and Zineroo focus primarily on single-sheet printable folded zines. FANG XP exports A4 and US Letter 8-page foldy sheets too, and adds Instagram-native 4:5 carousels, 9:16 stories, double spreads, 7 opinionated editorial templates, and a one-tap Shuffle engine for camera-roll photo dumps.',
+  },
+  {
+    q: 'How is FANG XP different from Electric Zine Maker?',
+    a: 'Electric Zine Maker (by alienmelon) is a free downloadable desktop art toy focused on lo-fi drawing and glitch effects. FANG XP runs straight in any mobile or desktop browser with no download—designed to turn 3 to 8 camera-roll photos into editorial layouts, 4:5 Instagram carousels, and A4 or US Letter 8-page foldy print sheets.',
+  },
+  {
+    q: 'Why use FANG XP instead of making a zine on Canva?',
+    a: 'Making a zine on Canva requires an account and manual box dragging plus upside-down page rotation math if you want to print an 8-page foldy sheet. FANG XP needs no login, keeps photos locally on your device, auto-composes 7 zine templates with one-tap Shuffle, and handles 8-page foldy imposition automatically.',
   },
 ];
 
@@ -196,6 +204,16 @@ export const COMPETITOR_ROWS = [
     autoLayout: 'Imposes existing PDF pages',
     privacy: 'Browser-based',
     bestFor: 'Re-arranging an already-designed multi-page PDF for home printing',
+  },
+  {
+    name: 'Electric Zine Maker',
+    focus: 'Downloadable lo-fi art & printshop toy (alienmelon)',
+    pricing: 'Free (desktop download)',
+    socialExport: 'PNG / print exports',
+    printExport: '8-page & multi-fold printable sheets',
+    autoLayout: 'Freeform drawing, stamps & glitch tools',
+    privacy: 'Offline desktop app',
+    bestFor: 'Artists wanting experimental drawing, distortion, and pixel-style desktop zines',
   },
   {
     name: 'Figma Zine Maker Plugin',

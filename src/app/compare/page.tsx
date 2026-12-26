@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: 'Best Free Zine & Photo Dump Makers Compared (2026)',
   description:
-    'Honest comparison of FANG XP vs Fanzines.app, ShotEasy, Dirty Little Zine, Zineroo, Zeenster, Dump.cam, The ZineArranger, Figma, Canva, Heyzine, and Flipsnack.',
+    'Compare FANG XP vs Electric Zine Maker, Canva, Figma, Fanzines.app, ShotEasy, Dirty Little Zine, Zineroo, Zeenster, Dump.cam, The ZineArranger, Heyzine & Flipsnack.',
   alternates: { canonical: '/compare' },
   openGraph: {
     title: 'Best Free Zine & Photo Dump Makers Compared (2026) | FANG XP',
@@ -105,6 +105,7 @@ export default function ComparePage() {
             <li>You only want social polaroid scatter for up to 12 shots: ShotEasy or Dump.cam.</li>
             <li>You already built a PDF and need custom imposition: The ZineArranger.</li>
             <li>You design manually in pro tools or stock suites: Figma Zine Maker plugin or Canva.</li>
+            <li>You want offline lo-fi drawing &amp; glitch art on desktop: Electric Zine Maker.</li>
             <li>You need hosted flipbooks or team analytics: Heyzine (ad-free free tier) or Flipsnack.</li>
           </ul>
         </div>

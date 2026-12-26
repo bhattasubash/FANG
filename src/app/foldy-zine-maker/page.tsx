@@ -10,14 +10,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free 8-Page A4 & US Letter Foldy Zine Maker & Folding Guide',
+  title: '8 Page Zine Template — Free A4 & US Letter Foldy Maker',
   description:
-    'Make a printable 8-page one-sheet folded zine on A4 or US Letter paper right in your browser. Auto-rotation, no login, no uploads—plus cut and fold steps.',
+    'Free 8 page zine template & online foldy zine maker for A4 and US Letter paper. Auto-rotation, blank SVG cut-and-fold map, no login, and no cloud uploads.',
   alternates: { canonical: '/foldy-zine-maker' },
   openGraph: {
-    title: 'Free 8-Page A4 & US Letter Foldy Zine Maker & Folding Guide | FANG XP',
+    title: '8 Page Zine Template — Free A4 & US Letter Foldy Maker | FANG XP',
     description:
-      'Turn 3 to 8 photos into a print-ready A4 or US Letter 8-page foldy zine with automatic page rotation, plus shareable 4:5 IG carousels from the same issue.',
+      'Turn 3 to 8 photos into a print-ready 8 page zine booklet on A4 or US Letter paper with automatic page rotation, plus 4:5 IG carousels from the same issue.',
     url: `${SITE_URL}/foldy-zine-maker`,
   },
 };
@@ -74,7 +74,7 @@ export default function FoldyZineMakerPage() {
       />
 
       <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">
-        Make and fold an 8-page zine from one A4 or US Letter sheet.
+        Free 8 page zine template &amp; A4 / US Letter foldy maker.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
         No InDesign, no manual upside-down math, and no sign-up. FANG XP auto-arranges and rotates
@@ -113,7 +113,7 @@ export default function FoldyZineMakerPage() {
       </section>
 
       <section className="mt-8 border-t-2 border-[#111111] pt-6">
-        <h2 className="font-serif text-3xl">Step-by-step cut &amp; fold guide</h2>
+        <h2 className="font-serif text-3xl">How to fold an 8 page mini zine booklet</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-2">
           {FOLD_STEPS.map((step, i) => (
             <li key={step.name} className="border-2 border-[#111111] bg-[#f9f7f2] p-4">

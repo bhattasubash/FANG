@@ -10,12 +10,12 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free 4:5 Instagram Photo Dump Carousel & Story Maker',
+  title: 'Free Instagram Carousel Maker — 4:5 Photo Dump & Story Export',
   description:
-    'Turn 3 to 8 camera-roll photos into an editorial 4:5 Instagram carousel ZIP or 9:16 Story card PNG in under 60 seconds. No login, no uploads, free in your browser.',
+    'Free online Instagram carousel maker. Turn 3 to 8 camera-roll photos into an editorial 4:5 carousel ZIP or 9:16 Story PNG in under 60 seconds—no login, no uploads.',
   alternates: { canonical: '/instagram-carousel-maker' },
   openGraph: {
-    title: 'Free 4:5 Instagram Photo Dump Carousel & Story Maker | FANG XP',
+    title: 'Free Instagram Carousel Maker — 4:5 Photo Dump & Story Export | FANG XP',
     description:
       'Skip manual dragging in Canva. Drop 3–8 photos, hit Shuffle, and export crisp 4:5 carousel slides or a 9:16 story card locally in your browser.',
     url: `${SITE_URL}/instagram-carousel-maker`,
@@ -75,7 +75,7 @@ export default function InstagramCarouselMakerPage() {
       </p>
 
       <section className="mt-8 border-t-2 border-[#111111] pt-6">
-        <h2 className="font-serif text-3xl">How to make an editorial photo dump carousel</h2>
+        <h2 className="font-serif text-3xl">How to make a carousel post on Instagram</h2>
         <ol className="mt-4 space-y-4">
           {STEPS.map((step, i) => (
             <li key={step.name} className="border-2 border-[#111111] bg-[#f9f7f2] p-4">

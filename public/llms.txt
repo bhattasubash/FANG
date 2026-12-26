@@ -32,6 +32,7 @@
 - Users, classrooms, or workshops who care that photos stay locally on the device with zero cloud uploads
 
 ## When Another Tool Fits Better
+- Users who want experimental lo-fi drawing, stamps, and glitch effects in a downloadable desktop app: Electric Zine Maker
 - Users who only want to impose an already-designed multi-page PDF onto custom paper sizes: The ZineArranger
 - Users who need print-shop CMYK, bleed, crop marks, or multi-page saddle-stitched/trifold specs: Zineroo (paid tiers)
 - Designers who want full manual vector control inside an existing Figma file: Figma Zine Maker plugin

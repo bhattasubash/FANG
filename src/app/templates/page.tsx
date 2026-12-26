@@ -5,14 +5,14 @@ import { ZINE_TEMPLATES } from '@/lib/zine-templates';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: '7 Free Editorial Zine Templates for Photo Dumps',
+  title: 'Free Zine Templates — 7 Editorial & Photo Dump Layouts',
   description:
-    'Browse all 7 built-in FANG XP zine templates—Crimson Cinema, Listen to the Light, First Gen Collage, PULSE Editorial, Color-Block Essay, Quiet Lookbook, and Classic FANG Collage.',
+    'Browse 7 free zine templates in FANG XP—Crimson Cinema, Listen to the Light, First Gen Collage, PULSE Editorial, Color-Block Essay, Quiet Lookbook, and Classic FANG Collage.',
   alternates: { canonical: '/templates' },
   openGraph: {
-    title: '7 Free Editorial Zine Templates for Photo Dumps | FANG XP',
+    title: 'Free Zine Templates — 7 Editorial & Photo Dump Layouts | FANG XP',
     description:
-      'Auto-composed zine layouts for 3 to 8 camera-roll photos. Export 4:5 Instagram carousels, 9:16 stories, double spreads, or printable A4 foldy sheets.',
+      'Auto-composed zine templates for 3 to 8 camera-roll photos. Export 4:5 Instagram carousels, 9:16 stories, double spreads, or A4 & US Letter foldy sheets.',
     url: `${SITE_URL}/templates`,
   },
 };
@@ -47,7 +47,7 @@ export default function TemplatesPage() {
       />
 
       <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">
-        7 editorial zine templates for photo dumps.
+        Free zine templates for photo dumps &amp; mini-books.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
         Every template in FANG XP takes 3 to 8 raw camera-roll photos and lays them out
