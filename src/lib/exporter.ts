@@ -335,7 +335,7 @@ async function renderSingleTemplatePage(
   W: number,
   H: number
 ): Promise<void> {
-  const tplId = issue.templateId ?? 'monster-crimson';
+  const tplId = issue.templateId ?? 'color-block';
   const book: ZineBookContent = getEffectiveBook(issue);
   const pal: TemplatePalette = getTemplatePalette(issue);
   const u = W / 1080; // scale unit relative to 1080px base width
@@ -1193,7 +1193,7 @@ export async function renderIssuePageToCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
   if (isClassic) {
     await renderClassicSpread(ctx, issue, w, h);
     await drawSectionOverlaysAndEffects(ctx, issue, 'classic', 0, 0, w, h);
@@ -1243,7 +1243,7 @@ export async function exportCarouselZip(issue: ZineIssue, onProgress?: (pct: num
   await ensureFontsReady();
   const zip = new JSZip();
   const folderName = `fang-issue-${String(issue.issueNumber).padStart(2, '0')}`;
-  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
 
   if (isClassic) {
     const canvas = await renderIssuePageToCanvas(issue, 0, 1080, 1350);
@@ -1329,7 +1329,7 @@ export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: numbe
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
   if (isClassic) {
     await renderClassicSpread(ctx, issue, 1080, 1920);
     await drawSectionOverlaysAndEffects(ctx, issue, 'classic', 0, 0, 1080, 1920);

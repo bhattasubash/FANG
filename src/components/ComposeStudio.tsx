@@ -92,7 +92,7 @@ export default function ComposeStudio({
   onCloseWindow,
   onToast,
 }: ComposeStudioProps) {
-  const activeTemplateId: TemplateId = issue.templateId ?? 'monster-crimson';
+  const activeTemplateId: TemplateId = issue.templateId ?? 'color-block';
   const activeTemplate = getTemplate(activeTemplateId);
   const isClassic = activeTemplateId === 'classic-collage';
   const book = useMemo(() => getEffectiveBook(issue), [issue]);

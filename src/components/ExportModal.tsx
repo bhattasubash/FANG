@@ -140,7 +140,7 @@ export default function ExportModal({
   if (!issue) return null;
   const stampText = formatIssueStamp(issue.issueNumber, issue.dateLabel);
   const tpl = getTemplate(issue.templateId);
-  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
   const activeOption = FORMAT_OPTIONS.find((f) => f.id === format) ?? FORMAT_OPTIONS[0];
 
   return (

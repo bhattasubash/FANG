@@ -539,7 +539,7 @@ export default function ZinePageRenderer({
   compact = false,
   suppressOverlays = false,
 }: ZinePageRendererProps) {
-  const tplId = issue.templateId ?? 'monster-crimson';
+  const tplId = issue.templateId ?? 'color-block';
   const book = getEffectiveBook(issue);
   const pal = getTemplatePalette(issue);
   const isSpread = section === 'spread-1' || section === 'spread-2' || section === 'spread-3';

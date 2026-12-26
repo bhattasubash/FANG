@@ -57,7 +57,7 @@ export default function PreviewTheater({
   onOpenExport,
 }: PreviewTheaterProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
   const slides = isClassic ? CLASSIC_SLIDES : BOOKLET_SLIDES;
 
   const initialIdx = useMemo(() => {

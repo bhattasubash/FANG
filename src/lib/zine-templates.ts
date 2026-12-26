@@ -40,6 +40,62 @@ export const EMULSION_OPTIONS: { id: EmulsionType; label: string; short: string 
 
 export const ZINE_TEMPLATES: TemplateDefinition[] = [
   {
+    id: 'color-block',
+    name: 'Color-Block Essay',
+    shortName: 'Color Block',
+    sourceNote: 'Inspired by Flipsnack Minimalist Photography Magazine',
+    description: 'Bold powder-blue, crimson, blush pink, yellow & cobalt full-bleed color-block spreads.',
+    defaultEmulsion: 'natural',
+    palette: {
+      primary: '#2347A8',
+      accent: '#E94F4F',
+      paper: '#F7F5F0',
+      ink: '#181818',
+      muted: '#6D6B66',
+      onPrimary: '#F7F5F0',
+      secondary: '#BFD9E0',
+    },
+    swatches: [
+      { label: 'Bauhaus', primary: '#2347A8', accent: '#E94F4F', paper: '#F7F5F0' },
+      { label: 'Terracotta', primary: '#B85A3A', accent: '#264653', paper: '#F6F1E9' },
+      { label: 'Matcha', primary: '#3A6B4C', accent: '#E9C46A', paper: '#F5F4EE' },
+      { label: 'Berry', primary: '#9B2242', accent: '#F4A261', paper: '#F8F3F4' },
+    ],
+    defaults: {
+      coverTitle: 'minimalism',
+      coverSubtitle: 'colored photography issue',
+      coverKicker: 'VISUAL ESSAY',
+      coverYear: '2026',
+      coverBadge: 'NO. 01',
+      p1Title: 'about\nthis roll',
+      p1Meta: 'PART I',
+      p1Body:
+        'Color tells the story before a single sentence is read. Splitting one frame cleanly across two pages forces the eye to slow down.',
+      p1CreditsLeft: 'Series\nColor Study 01',
+      p1CreditsRight: 'Palette\nBlue · Red · Cream',
+      p2TitleTop: 'first',
+      p2TitleBottom: 'impression',
+      p2Caption: 'Keep the background loud and the copy quiet.',
+      p3Label: 'PINK\nINK',
+      p3Coords: '03 / STUDY',
+      p3Body: 'Three clean frames lined vertically beside short honest notes.',
+      p3Credits: 'Row 01 · Light\nRow 02 · Shadow\nRow 03 · Texture',
+      p4BodyTop: 'FUNDAMENTAL\nSTEPS',
+      p4BodyBottom: 'Pick one dominant hue from your photos and let the surrounding paper echo it back.',
+      p5Quote: 'Balance bold color blocks with crisp white air.',
+      p5Headline: 'blue\nadieu',
+      p6Headline: 'golden\nhour',
+      p6Subhead: 'two-column visual notes',
+      p6Body:
+        'Every photograph carries a palette waiting to be echoed in its margin. Use color blocks like chapter breaks.',
+      p6Footer: 'END OF COLOR STUDY · ISSUE 01',
+      backQuote: '“Less noise, stronger color, better rhythm.”',
+      backHighlight: 'stronger color',
+      backVertical: 'COLORED PHOTOGRAPHY',
+      backColophon: 'Short Essay · FANG Press',
+    },
+  },
+  {
     id: 'monster-crimson',
     name: 'Crimson Cinema',
     shortName: 'Crimson',
@@ -276,62 +332,6 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
     },
   },
   {
-    id: 'color-block',
-    name: 'Color-Block Essay',
-    shortName: 'Color Block',
-    sourceNote: 'Inspired by Flipsnack Minimalist Photography Magazine',
-    description: 'Bold powder-blue, crimson, blush pink, yellow & cobalt full-bleed color-block spreads.',
-    defaultEmulsion: 'natural',
-    palette: {
-      primary: '#2347A8',
-      accent: '#E94F4F',
-      paper: '#F7F5F0',
-      ink: '#181818',
-      muted: '#6D6B66',
-      onPrimary: '#F7F5F0',
-      secondary: '#BFD9E0',
-    },
-    swatches: [
-      { label: 'Bauhaus', primary: '#2347A8', accent: '#E94F4F', paper: '#F7F5F0' },
-      { label: 'Terracotta', primary: '#B85A3A', accent: '#264653', paper: '#F6F1E9' },
-      { label: 'Matcha', primary: '#3A6B4C', accent: '#E9C46A', paper: '#F5F4EE' },
-      { label: 'Berry', primary: '#9B2242', accent: '#F4A261', paper: '#F8F3F4' },
-    ],
-    defaults: {
-      coverTitle: 'minimalism',
-      coverSubtitle: 'colored photography issue',
-      coverKicker: 'VISUAL ESSAY',
-      coverYear: '2026',
-      coverBadge: 'NO. 01',
-      p1Title: 'about\nthis roll',
-      p1Meta: 'PART I',
-      p1Body:
-        'Color tells the story before a single sentence is read. Splitting one frame cleanly across two pages forces the eye to slow down.',
-      p1CreditsLeft: 'Series\nColor Study 01',
-      p1CreditsRight: 'Palette\nBlue · Red · Cream',
-      p2TitleTop: 'first',
-      p2TitleBottom: 'impression',
-      p2Caption: 'Keep the background loud and the copy quiet.',
-      p3Label: 'PINK\nINK',
-      p3Coords: '03 / STUDY',
-      p3Body: 'Three clean frames lined vertically beside short honest notes.',
-      p3Credits: 'Row 01 · Light\nRow 02 · Shadow\nRow 03 · Texture',
-      p4BodyTop: 'FUNDAMENTAL\nSTEPS',
-      p4BodyBottom: 'Pick one dominant hue from your photos and let the surrounding paper echo it back.',
-      p5Quote: 'Balance bold color blocks with crisp white air.',
-      p5Headline: 'blue\nadieu',
-      p6Headline: 'golden\nhour',
-      p6Subhead: 'two-column visual notes',
-      p6Body:
-        'Every photograph carries a palette waiting to be echoed in its margin. Use color blocks like chapter breaks.',
-      p6Footer: 'END OF COLOR STUDY · ISSUE 01',
-      backQuote: '“Less noise, stronger color, better rhythm.”',
-      backHighlight: 'stronger color',
-      backVertical: 'COLORED PHOTOGRAPHY',
-      backColophon: 'Short Essay · FANG Press',
-    },
-  },
-  {
     id: 'home-lookbook',
     name: 'Quiet Lookbook',
     shortName: 'Lookbook',
@@ -447,7 +447,7 @@ export function getTemplate(id?: TemplateId): TemplateDefinition {
 }
 
 export function getEffectiveBook(issue: ZineIssue): ZineBookContent {
-  const tpl = getTemplate(issue.templateId ?? 'monster-crimson');
+  const tpl = getTemplate(issue.templateId ?? 'color-block');
   const titleOverride = issue.title?.trim();
   const base: ZineBookContent = {
     ...tpl.defaults,
@@ -466,7 +466,7 @@ export function getEffectiveBook(issue: ZineIssue): ZineBookContent {
 }
 
 export function getTemplatePalette(issue: ZineIssue): TemplatePalette {
-  const tpl = getTemplate(issue.templateId ?? 'monster-crimson');
+  const tpl = getTemplate(issue.templateId ?? 'color-block');
   const book = issue.zineBook;
   return {
     ...tpl.palette,
