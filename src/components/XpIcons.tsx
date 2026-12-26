@@ -85,3 +85,11 @@ export function IconPictures({ size = 40 }: { size?: number }) {
 export function IconZip({ size = 18 }: { size?: number }) {
   return <XpIconImg src="/assets/xp-icons/zip.png" size={size} />;
 }
+
+export function IconEmail({ size = 40 }: { size?: number }) {
+  return <XpIconImg src="/assets/xp-icons/email.png" size={size} />;
+}
+
+export function IconCoffee({ size = 40 }: { size?: number }) {
+  return <XpIconImg src="/assets/xp-icons/coffee.png" size={size} />;
+}

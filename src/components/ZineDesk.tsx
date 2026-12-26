@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Coffee, Download, FolderOpen, Mail, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Coffee, Download, FolderOpen, Mail, MoreHorizontal, Trash2, Upload } from 'lucide-react';
 import { track } from '@vercel/analytics';
+import { downloadBackupFile, parseAndValidateBackup } from '@/lib/backup';
 import { ASSETS, COPY, formatShelfDate } from '@/lib/constants';
 import { buildFeedbackMailto } from '@/lib/support';
 import { playXpClick, playXpError } from '@/lib/foley';
@@ -30,7 +31,9 @@ interface ZineDeskProps {
   onOpenIssue: (issue: ZineIssue) => void;
   onExportIssue: (issue: ZineIssue) => void;
   onDeleteIssue: (id: string) => void;
+  onImportIssues: (issues: ZineIssue[]) => Promise<void>;
   onOpenCoffee: () => void;
+  onToast: (message: string) => void;
 }
 
 export default function ZineDesk({
@@ -45,13 +48,36 @@ export default function ZineDesk({
   onOpenIssue,
   onExportIssue,
   onDeleteIssue,
+  onImportIssues,
   onOpenCoffee,
+  onToast,
 }: ZineDeskProps) {
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(issues[0]?.id ?? null);
   const [menuIssueId, setMenuIssueId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ZineIssue | null>(null);
   const [quickTitle, setQuickTitle] = useState('');
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
+  const backupInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImportBackupFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const result = parseAndValidateBackup(text);
+      if (!result.ok) {
+        onToast(result.error);
+        return;
+      }
+      await onImportIssues(result.issues);
+      track('backup_imported', { count: result.issues.length });
+      onToast(
+        `Restored ${result.issues.length} ${result.issues.length === 1 ? 'issue' : 'issues'} to Your Shelf.`
+      );
+    } catch {
+      onToast('Could not read that backup file.');
+    } finally {
+      if (backupInputRef.current) backupInputRef.current.value = '';
+    }
+  };
 
   const selectedIssue = issues.find((i) => i.id === selectedIssueId) ?? issues[0] ?? null;
   const issueBadge = `#${String(nextIssueNumber).padStart(2, '0')}`;
@@ -404,6 +430,47 @@ export default function ZineDesk({
                     Open in Studio
                   </button>
                 )}
+              </div>
+            </div>
+
+            <div className="xp-sidepane-box">
+              <h3>Backup (.fang)</h3>
+              <div className="xp-sidepane-body flex flex-col gap-1">
+                <input
+                  ref={backupInputRef}
+                  type="file"
+                  accept=".json,.fang,application/json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleImportBackupFile(f);
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={issues.length === 0}
+                  onClick={() => {
+                    playXpClick();
+                    downloadBackupFile(issues);
+                    track('backup_exported', { count: issues.length });
+                    onToast(`Saved ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} to .fang.json backup.`);
+                  }}
+                  className="xp-link disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Export shelf backup
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playXpClick();
+                    backupInputRef.current?.click();
+                  }}
+                  className="xp-link"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  Restore backup…
+                </button>
               </div>
             </div>
 

@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { ASSETS, formatIssueStamp } from './constants';
 import { createRng, generateSpread } from './layout-engine';
+import { buildSinglePageJpegPdf, PDF_PAGE_SIZES_PT } from './pdf-builder';
 import {
   getEffectiveBook,
   getTemplate,
@@ -1327,8 +1328,11 @@ export async function exportDoubleSpreadsZip(issue: ZineIssue, onProgress?: (pct
   triggerDownload(zipBlob, `${folderName}.zip`);
 }
 
-/** 9:16 Story Card PNG (1080×1920) */
-export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: number) => void): Promise<void> {
+/** Build the 9:16 Story Card PNG Blob (1080×1920) for download, share, or clipboard copy. */
+export async function buildStoryCardBlob(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void
+): Promise<Blob> {
   await ensureFontsReady();
   onProgress?.(25);
   const canvas = document.createElement('canvas');
@@ -1369,10 +1373,66 @@ export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: numbe
   }
 
   onProgress?.(100);
+  return canvasToPngBlob(canvas);
+}
+
+/** 9:16 Story Card PNG (1080×1920) download */
+export async function exportStoryCard(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void
+): Promise<void> {
+  const blob = await buildStoryCardBlob(issue, onProgress);
   triggerDownload(
-    await canvasToPngBlob(canvas),
+    blob,
     `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-story.png`
   );
+}
+
+/** Build individual 4:5 Carousel PNG File objects for 1-tap mobile Web Share. */
+export async function buildCarouselSlideFiles(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void
+): Promise<File[]> {
+  await ensureFontsReady();
+  const folderName = `fang-issue-${String(issue.issueNumber).padStart(2, '0')}`;
+  const isClassic = (issue.templateId ?? 'color-block') === 'classic-collage';
+  const files: File[] = [];
+
+  if (isClassic) {
+    const canvas = await renderIssuePageToCanvas(issue, 0, 1080, 1350);
+    const blob = await canvasToPngBlob(canvas);
+    files.push(new File([blob], `${folderName}-spread.png`, { type: 'image/png' }));
+    onProgress?.(100);
+    return files;
+  }
+
+  const names = [
+    '00-cover',
+    '01-page',
+    '02-page',
+    '03-page',
+    '04-page',
+    '05-page',
+    '06-page',
+    '07-back-cover',
+  ];
+  for (let i = 0; i < names.length; i += 1) {
+    const canvas = await renderIssuePageToCanvas(issue, i, 1080, 1350);
+    const blob = await canvasToPngBlob(canvas);
+    files.push(new File([blob], `${folderName}-${names[i]}.png`, { type: 'image/png' }));
+    onProgress?.(Math.round(((i + 1) / names.length) * 100));
+  }
+  return files;
+}
+
+/** Copy the rendered 9:16 Story PNG to the system clipboard (desktop quick-paste). */
+export async function copyStoryCardToClipboard(issue: ZineIssue): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+    return false;
+  }
+  const blob = await buildStoryCardBlob(issue);
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+  return true;
 }
 
 export const FOLDY_PAPER_SIZES: Record<
@@ -1395,19 +1455,28 @@ export const FOLDY_PAPER_SIZES: Record<
   },
 };
 
-/**
- * Printable Landscape 8-Page One-Sheet Foldy Mini-Zine PNG
- * Supports A4 (2480×1754, 297×210 mm) and US Letter (2464×1904, 11×8.5 in).
- * Standard zine imposition:
- *   Top row (rotated 180°):   04 | 03 | 02 | 01
- *   Bottom row (upright):     05 | 06 | Back(7) | Cover(0)
- * Print 1 page, fold in half & quarters, slit the center fold → instant pocket zine!
- */
-export async function exportFoldySheetPng(
+function canvasToJpegBytes(canvas: HTMLCanvasElement, quality = 0.93): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      async (blob) => {
+        if (!blob) {
+          reject(new Error('Failed to encode JPEG'));
+          return;
+        }
+        resolve(new Uint8Array(await blob.arrayBuffer()));
+      },
+      'image/jpeg',
+      quality
+    );
+  });
+}
+
+/** Shared canvas builder for the 8-Page Foldy imposition sheet (PNG, PDF, Print, Share). */
+async function renderFoldySheetCanvas(
   issue: ZineIssue,
   onProgress?: (pct: number) => void,
   paperSize: FoldyPaperSize = 'a4'
-): Promise<void> {
+): Promise<{ canvas: HTMLCanvasElement; paper: (typeof FOLDY_PAPER_SIZES)[FoldyPaperSize] }> {
   await ensureFontsReady();
   const paper = FOLDY_PAPER_SIZES[paperSize] ?? FOLDY_PAPER_SIZES.a4;
   const W = paper.width;
@@ -1447,7 +1516,7 @@ export async function exportFoldySheetPng(
       await renderSingleTemplatePage(ctx, issue, item.page, ox, oy, cellW, cellH);
     }
     ctx.restore();
-    onProgress?.(Math.round(((i + 1) / layout.length) * 90));
+    onProgress?.(Math.round(((i + 1) / layout.length) * 85));
   }
 
   // Faint fold guides
@@ -1481,9 +1550,77 @@ export async function exportFoldySheetPng(
   ctx.fillText('✂ CUT ALONG RED LINE ONLY — FOLD DOTTED LINES', W / 2, cellH - 16);
   ctx.restore();
 
+  return { canvas, paper };
+}
+
+/**
+ * Printable Landscape 8-Page One-Sheet Foldy Mini-Zine PNG
+ */
+export async function exportFoldySheetPng(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void,
+  paperSize: FoldyPaperSize = 'a4'
+): Promise<void> {
+  const { canvas, paper } = await renderFoldySheetCanvas(issue, onProgress, paperSize);
   onProgress?.(100);
   triggerDownload(
     await canvasToPngBlob(canvas),
     `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-printable-8page-${paper.slug}.png`
   );
+}
+
+/**
+ * Builds a true-scale A4 or US Letter PDF Blob for the 8-Page Foldy mini-zine sheet.
+ */
+export async function buildFoldySheetPdfBlob(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void,
+  paperSize: FoldyPaperSize = 'a4'
+): Promise<{ blob: Blob; filename: string }> {
+  const { canvas, paper } = await renderFoldySheetCanvas(issue, onProgress, paperSize);
+  const jpegBytes = await canvasToJpegBytes(canvas, 0.93);
+  const dimsPt = PDF_PAGE_SIZES_PT[paperSize] ?? PDF_PAGE_SIZES_PT.a4;
+  const pdfBytes = buildSinglePageJpegPdf({
+    jpegBytes,
+    pixelWidth: paper.width,
+    pixelHeight: paper.height,
+    pageWidthPt: dimsPt.widthPt,
+    pageHeightPt: dimsPt.heightPt,
+    title: `${issue.title || `Issue #${String(issue.issueNumber).padStart(2, '0')}`} — ${paper.label} 8-Page Zine`,
+  });
+  onProgress?.(100);
+  const copy = new Uint8Array(pdfBytes.byteLength);
+  copy.set(pdfBytes);
+  return {
+    blob: new Blob([copy], { type: 'application/pdf' }),
+    filename: `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-printable-8page-${paper.slug}.pdf`,
+  };
+}
+
+/** Downloads a true-scale print-ready PDF for the 8-Page Foldy mini-zine. */
+export async function exportFoldySheetPdf(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void,
+  paperSize: FoldyPaperSize = 'a4'
+): Promise<void> {
+  const { blob, filename } = await buildFoldySheetPdfBlob(issue, onProgress, paperSize);
+  triggerDownload(blob, filename);
+}
+
+/** Opens the rendered Foldy sheet PDF in a new tab ready for 1-click home printing. */
+export async function printFoldySheetPdf(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void,
+  paperSize: FoldyPaperSize = 'a4'
+): Promise<'opened' | 'blocked'> {
+  const { blob, filename } = await buildFoldySheetPdfBlob(issue, onProgress, paperSize);
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    triggerDownload(blob, filename);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return 'blocked';
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return 'opened';
 }

@@ -47,6 +47,11 @@ export async function saveIssue(issue: ZineIssue): Promise<void> {
   await getDb().issues.put(issue);
 }
 
+export async function saveIssuesBulk(issues: ZineIssue[]): Promise<void> {
+  if (typeof window === 'undefined' || issues.length === 0) return;
+  await getDb().issues.bulkPut(issues);
+}
+
 export async function deleteIssue(id: string): Promise<void> {
   if (typeof window === 'undefined') return;
   await getDb().issues.delete(id);

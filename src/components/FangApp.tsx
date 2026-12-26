@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { track } from '@vercel/analytics';
-import { Coffee, Mail, Monitor, Moon, Sun, Sunset, Volume2, VolumeX } from 'lucide-react';
+import { Monitor, Moon, Sun, Sunset, Volume2, VolumeX } from 'lucide-react';
 import { ASSETS, formatIssueDate } from '@/lib/constants';
 import { buildFeedbackMailto } from '@/lib/support';
 import {
@@ -17,7 +17,13 @@ import {
   setFoleyEnabled,
 } from '@/lib/foley';
 import { loadSampleRoll } from '@/lib/image-utils';
-import { deleteIssue, getNextIssueNumber, listIssues, saveIssue } from '@/lib/storage';
+import {
+  deleteIssue,
+  getNextIssueNumber,
+  listIssues,
+  saveIssue,
+  saveIssuesBulk,
+} from '@/lib/storage';
 import { installXpCursors } from '@/lib/xp-cursors';
 import type { Drop, ZineIssue } from '@/types/zine';
 import ZineDesk from './ZineDesk';
@@ -41,7 +47,9 @@ const RoomIntro = dynamic(() => import('./RoomIntro'), {
 });
 import {
   IconCameraRoll,
+  IconCoffee,
   IconDisplay,
+  IconEmail,
   IconFilmStrip,
   IconFolder,
   IconInfoBadge,
@@ -89,6 +97,7 @@ export default function FangApp() {
   // Toasts
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastSeqRef = useRef(0);
+  const storageWarnedRef = useRef(false);
 
   const pushToast = useCallback((message: string) => {
     toastSeqRef.current += 1;
@@ -98,6 +107,12 @@ export default function FangApp() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3400);
   }, []);
+
+  const warnStorageFailure = useCallback(() => {
+    if (storageWarnedRef.current) return;
+    storageWarnedRef.current = true;
+    pushToast("Couldn't save locally — export your issue or download a .fang backup.");
+  }, [pushToast]);
 
   const refreshShelf = useCallback(async () => {
     const [stored, nextNum] = await Promise.all([listIssues(), getNextIssueNumber()]);
@@ -215,7 +230,7 @@ export default function FangApp() {
       await saveIssue(issue);
       await refreshShelf();
     } catch {
-      // Non-fatal in private browsing
+      warnStorageFailure();
     }
   };
 
@@ -233,7 +248,16 @@ export default function FangApp() {
         return exists ? prev.map((i) => (i.id === updated.id ? updated : i)) : [updated, ...prev];
       });
     } catch {
-      // Non-fatal
+      warnStorageFailure();
+    }
+  };
+
+  const handleImportIssues = async (imported: ZineIssue[]) => {
+    try {
+      await saveIssuesBulk(imported);
+      await refreshShelf();
+    } catch {
+      warnStorageFailure();
     }
   };
 
@@ -384,14 +408,7 @@ export default function FangApp() {
           {
             id: 'coffee',
             label: 'Buy Coffee',
-            icon: (
-              <span
-                aria-hidden="true"
-                className="flex h-[38px] w-[38px] items-center justify-center rounded-[6px] border border-white/80 bg-gradient-to-b from-[#ffe58f] to-[#e09f1f] text-[#3a1f04] shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
-              >
-                <Coffee className="h-5 w-5" />
-              </span>
-            ),
+            icon: <IconCoffee size={38} />,
             action: () => {
               track('coffee_modal_opened', { source: 'desktop_icon' });
               setIsCoffeeOpen(true);
@@ -400,14 +417,7 @@ export default function FangApp() {
           {
             id: 'feedback',
             label: 'Feedback',
-            icon: (
-              <span
-                aria-hidden="true"
-                className="flex h-[38px] w-[38px] items-center justify-center rounded-[6px] border border-white/80 bg-gradient-to-b from-[#eaf3ff] to-[#6da2ec] text-[#002868] shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
-              >
-                <Mail className="h-5 w-5" />
-              </span>
-            ),
+            icon: <IconEmail size={38} />,
             action: () => {
               track('feedback_clicked', { source: 'desktop_icon' });
               window.location.href = buildFeedbackMailto();
@@ -458,7 +468,9 @@ export default function FangApp() {
                 onOpenIssue={handleOpenIssue}
                 onExportIssue={handleExportIssue}
                 onDeleteIssue={(id) => void handleDeleteIssue(id)}
+                onImportIssues={handleImportIssues}
                 onOpenCoffee={() => setIsCoffeeOpen(true)}
+                onToast={pushToast}
               />
             )}
 
@@ -690,7 +702,7 @@ export default function FangApp() {
                   }}
                   className="xp-sm-item font-bold text-[#7c3b00]"
                 >
-                  <Coffee className="h-4 w-4 text-[#b8501a]" />
+                  <IconCoffee size={18} />
                   <span>Buy Coffee</span>
                 </button>
                 <a
@@ -703,7 +715,7 @@ export default function FangApp() {
                   }}
                   className="xp-sm-item text-[#00136b] no-underline"
                 >
-                  <Mail className="h-4 w-4" />
+                  <IconEmail size={18} />
                   <span>Send Feedback</span>
                 </a>
               </div>

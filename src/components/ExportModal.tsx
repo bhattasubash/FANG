@@ -3,15 +3,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@vercel/analytics';
 import { motion } from 'framer-motion';
-import { Coffee, Mail } from 'lucide-react';
+import { Coffee, Copy, Mail, Printer, Share2 } from 'lucide-react';
 import { COPY, formatIssueStamp } from '@/lib/constants';
 import { buildFeedbackMailto } from '@/lib/support';
 import {
+  buildCarouselSlideFiles,
+  buildFoldySheetPdfBlob,
+  buildStoryCardBlob,
+  copyStoryCardToClipboard,
   exportCarouselZip,
   exportDoubleSpreadsZip,
+  exportFoldySheetPdf,
   exportFoldySheetPng,
   exportStoryCard,
   FOLDY_PAPER_SIZES,
+  printFoldySheetPdf,
 } from '@/lib/exporter';
 import { playStampThud, playXpClick } from '@/lib/foley';
 import { getTemplate } from '@/lib/zine-templates';
@@ -57,8 +63,8 @@ const FORMAT_OPTIONS: {
     id: 'foldy',
     group: 'printing',
     title: '8-Page Foldy Sheet',
-    sub: 'A4 or US Letter print & fold',
-    cta: 'Download Print Sheet',
+    sub: 'True-scale PDF or PNG (A4 / Letter)',
+    cta: 'Download PDF',
     icon: '/assets/xp-icons/print-file.png',
   },
   {
@@ -82,9 +88,22 @@ export default function ExportModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [format, setFormat] = useState<ExportFormat>('carousel');
   const [paperSize, setPaperSize] = useState<FoldyPaperSize>('a4');
+  const [foldyFileType, setFoldyFileType] = useState<'pdf' | 'png'>('pdf');
   const [isPrinting, setIsPrinting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [didPrint, setDidPrint] = useState(false);
+  const [canShareFiles, setCanShareFiles] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const probe = new File([new Uint8Array([0])], 'probe.png', { type: 'image/png' });
+        setCanShareFiles(navigator.canShare({ files: [probe] }));
+      } catch {
+        setCanShareFiles(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -130,11 +149,18 @@ export default function ExportModal({
       } else if (format === 'spreads') {
         await exportDoubleSpreadsZip(issue, setProgress);
       } else if (format === 'foldy') {
-        await exportFoldySheetPng(issue, setProgress, paperSize);
+        if (foldyFileType === 'pdf') {
+          await exportFoldySheetPdf(issue, setProgress, paperSize);
+        } else {
+          await exportFoldySheetPng(issue, setProgress, paperSize);
+        }
       } else {
         await exportStoryCard(issue, setProgress);
       }
-      track('export_completed', format === 'foldy' ? { format, paperSize } : { format });
+      track(
+        'export_completed',
+        format === 'foldy' ? { format, paperSize, fileType: foldyFileType } : { format }
+      );
       playStampThud();
       setDidPrint(true);
     } catch (err) {
@@ -142,6 +168,83 @@ export default function ExportModal({
       onToast(COPY.toasts.exportFail);
     } finally {
       setIsPrinting(false);
+    }
+  };
+
+  const handlePrintNow = async () => {
+    if (!issue || isPrinting) return;
+    playXpClick();
+    setIsPrinting(true);
+    setProgress(10);
+    try {
+      const result = await printFoldySheetPdf(issue, setProgress, paperSize);
+      track('print_clicked', { paperSize, result });
+      if (result === 'blocked') {
+        onToast('Popup blocked — PDF downloaded so you can print directly.');
+      }
+      playStampThud();
+      setDidPrint(true);
+    } catch (err) {
+      console.error('Print error:', err);
+      onToast(COPY.toasts.exportFail);
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!issue || isPrinting) return;
+    playXpClick();
+    setIsPrinting(true);
+    setProgress(12);
+    const title = issue.title || `FANG Issue #${String(issue.issueNumber).padStart(2, '0')}`;
+
+    try {
+      if (canShareFiles) {
+        let files: File[] = [];
+        if (format === 'carousel') {
+          files = await buildCarouselSlideFiles(issue, setProgress);
+        } else if (format === 'foldy') {
+          const { blob, filename } = await buildFoldySheetPdfBlob(issue, setProgress, paperSize);
+          files = [new File([blob], filename, { type: 'application/pdf' })];
+        } else {
+          const blob = await buildStoryCardBlob(issue, setProgress);
+          files = [
+            new File(
+              [blob],
+              `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-story.png`,
+              { type: 'image/png' }
+            ),
+          ];
+        }
+
+        if (navigator.canShare?.({ files })) {
+          await navigator.share({
+            title,
+            text: `${title} — made with FANG XP`,
+            files,
+          });
+          track('export_shared', { format });
+          onToast('Shared straight from your browser.');
+          return;
+        }
+      }
+
+      // Desktop fallback: copy 9:16 Story PNG straight to clipboard
+      const copied = await copyStoryCardToClipboard(issue);
+      if (copied) {
+        track('export_copied_clipboard', { format });
+        onToast('Story card copied — paste straight into WhatsApp, Slack, or Discord.');
+      } else {
+        onToast('Direct share is not available in this browser — use Download instead.');
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      console.error('Share error:', err);
+      onToast('Could not share right now — use Download instead.');
+    } finally {
+      setIsPrinting(false);
+      setProgress(0);
     }
   };
 
@@ -327,37 +430,70 @@ export default function ExportModal({
 
             {format === 'foldy' && (
               <div className="mt-2.5 flex flex-col items-center gap-1.5">
-                <div
-                  role="radiogroup"
-                  aria-label="Paper size"
-                  className="inline-flex border border-[#7f9db9] bg-white"
-                >
-                  {(['a4', 'letter'] as const).map((size) => {
-                    const spec = FOLDY_PAPER_SIZES[size];
-                    const active = paperSize === size;
-                    return (
-                      <button
-                        key={size}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          playXpClick();
-                          setPaperSize(size);
-                          setDidPrint(false);
-                        }}
-                        className={`px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
-                          size === 'letter' ? 'border-l border-[#7f9db9]' : ''
-                        } ${
-                          active
-                            ? 'bg-[#003c74] text-white'
-                            : 'bg-white text-[#1a1a1a] hover:bg-[#dce8fc]'
-                        }`}
-                      >
-                        {spec.label} ({spec.dims})
-                      </button>
-                    );
-                  })}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <div
+                    role="radiogroup"
+                    aria-label="Paper size"
+                    className="inline-flex border border-[#7f9db9] bg-white"
+                  >
+                    {(['a4', 'letter'] as const).map((size) => {
+                      const spec = FOLDY_PAPER_SIZES[size];
+                      const active = paperSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            playXpClick();
+                            setPaperSize(size);
+                            setDidPrint(false);
+                          }}
+                          className={`px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                            size === 'letter' ? 'border-l border-[#7f9db9]' : ''
+                          } ${
+                            active
+                              ? 'bg-[#003c74] text-white'
+                              : 'bg-white text-[#1a1a1a] hover:bg-[#dce8fc]'
+                          }`}
+                        >
+                          {spec.label} ({spec.dims})
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-label="Print file type"
+                    className="inline-flex border border-[#7f9db9] bg-white"
+                  >
+                    {(['pdf', 'png'] as const).map((ft) => {
+                      const active = foldyFileType === ft;
+                      return (
+                        <button
+                          key={ft}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            playXpClick();
+                            setFoldyFileType(ft);
+                            setDidPrint(false);
+                          }}
+                          className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${
+                            ft === 'png' ? 'border-l border-[#7f9db9]' : ''
+                          } ${
+                            active
+                              ? 'bg-[#003c74] text-white'
+                              : 'bg-white text-[#1a1a1a] hover:bg-[#dce8fc]'
+                          }`}
+                        >
+                          {ft}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <p className="font-mono text-[9.5px] font-bold text-[#c22b1d]">
                   {FOLDY_PAPER_SIZES[paperSize].label} Landscape · Print 1 sheet at 100%, fold dotted lines, cut center slit
@@ -455,14 +591,48 @@ export default function ExportModal({
                 </>
               )}
             </div>
-            <button
-              type="button"
-              disabled={isPrinting}
-              onClick={() => void handleDownload()}
-              className="xp-btn accent px-4"
-            >
-              {activeOption.cta}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {format === 'foldy' && !isClassic && (
+                <button
+                  type="button"
+                  disabled={isPrinting}
+                  onClick={() => void handlePrintNow()}
+                  className="xp-btn px-2.5"
+                  style={{ minWidth: 0 }}
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  Print
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={isPrinting}
+                onClick={() => void handleShare()}
+                className="xp-btn px-2.5"
+                style={{ minWidth: 0 }}
+                title={canShareFiles ? 'Share directly via your device share sheet' : 'Copy Story PNG to clipboard'}
+              >
+                {canShareFiles ? (
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {canShareFiles ? 'Share' : 'Copy'}
+              </button>
+              <button
+                type="button"
+                disabled={isPrinting}
+                onClick={() => void handleDownload()}
+                className="xp-btn accent px-3.5"
+                style={{ minWidth: 0 }}
+              >
+                {format === 'foldy'
+                  ? foldyFileType === 'pdf'
+                    ? 'Download PDF'
+                    : 'Download PNG'
+                  : activeOption.cta}
+              </button>
+            </div>
           </div>
         </div>
       </div>
