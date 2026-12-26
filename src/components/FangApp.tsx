@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Monitor, Moon, Sun, Sunset, Volume2, VolumeX } from 'lucide-react';
+import { track } from '@vercel/analytics';
+import { Coffee, Mail, Monitor, Moon, Sun, Sunset, Volume2, VolumeX } from 'lucide-react';
 import { ASSETS, formatIssueDate } from '@/lib/constants';
+import { buildFeedbackMailto } from '@/lib/support';
 import {
   isFoleyEnabled,
   playXpBalloon,
@@ -22,6 +24,7 @@ import ZineDesk from './ZineDesk';
 import DropZone from './DropZone';
 import ComposeStudio from './ComposeStudio';
 import ExportModal from './ExportModal';
+import CoffeeModal from './CoffeeModal';
 
 const RoomIntro = dynamic(() => import('./RoomIntro'), {
   ssr: false,
@@ -72,6 +75,7 @@ export default function FangApp() {
   const [activeIssue, setActiveIssue] = useState<ZineIssue | null>(null);
   const [exportIssue, setExportIssue] = useState<ZineIssue | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isCoffeeOpen, setIsCoffeeOpen] = useState(false);
 
   // XP Shell chrome state
   const [startOpen, setStartOpen] = useState(false);
@@ -329,7 +333,7 @@ export default function FangApp() {
       {/* Desktop Icon Shortcuts (left edge column, classic kayzee-xp style) */}
       <nav
         aria-label="Desktop shortcuts"
-        className="fixed left-3 top-3 z-10 flex flex-col gap-2"
+        className="fixed left-3 top-3 z-10 flex max-h-[calc(100dvh-56px)] flex-col flex-wrap gap-1.5"
       >
         {[
           {
@@ -377,6 +381,38 @@ export default function FangApp() {
                   : 'Recycle Bin is empty.'
               ),
           },
+          {
+            id: 'coffee',
+            label: 'Buy Coffee',
+            icon: (
+              <span
+                aria-hidden="true"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-[6px] border border-white/80 bg-gradient-to-b from-[#ffe58f] to-[#e09f1f] text-[#3a1f04] shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
+              >
+                <Coffee className="h-5 w-5" />
+              </span>
+            ),
+            action: () => {
+              track('coffee_modal_opened', { source: 'desktop_icon' });
+              setIsCoffeeOpen(true);
+            },
+          },
+          {
+            id: 'feedback',
+            label: 'Feedback',
+            icon: (
+              <span
+                aria-hidden="true"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-[6px] border border-white/80 bg-gradient-to-b from-[#eaf3ff] to-[#6da2ec] text-[#002868] shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
+              >
+                <Mail className="h-5 w-5" />
+              </span>
+            ),
+            action: () => {
+              track('feedback_clicked', { source: 'desktop_icon' });
+              window.location.href = buildFeedbackMailto();
+            },
+          },
         ].map((item) => (
           <button
             key={item.id}
@@ -422,6 +458,7 @@ export default function FangApp() {
                 onOpenIssue={handleOpenIssue}
                 onExportIssue={handleExportIssue}
                 onDeleteIssue={(id) => void handleDeleteIssue(id)}
+                onOpenCoffee={() => setIsCoffeeOpen(true)}
               />
             )}
 
@@ -641,6 +678,34 @@ export default function FangApp() {
                   {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                   <span>Sound: {soundOn ? 'On' : 'Off'}</span>
                 </button>
+                <div className="my-1.5 mx-2 h-[1px] bg-[#b4cef0]" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setStartOpen(false);
+                    playXpClick();
+                    track('coffee_modal_opened', { source: 'start_menu' });
+                    setIsCoffeeOpen(true);
+                  }}
+                  className="xp-sm-item font-bold text-[#7c3b00]"
+                >
+                  <Coffee className="h-4 w-4 text-[#b8501a]" />
+                  <span>Buy Coffee</span>
+                </button>
+                <a
+                  href={buildFeedbackMailto()}
+                  role="menuitem"
+                  onClick={() => {
+                    setStartOpen(false);
+                    playXpClick();
+                    track('feedback_clicked', { source: 'start_menu' });
+                  }}
+                  className="xp-sm-item text-[#00136b] no-underline"
+                >
+                  <Mail className="h-4 w-4" />
+                  <span>Send Feedback</span>
+                </a>
               </div>
             </div>
 
@@ -748,8 +813,12 @@ export default function FangApp() {
         open={isExportOpen}
         onClose={() => setIsExportOpen(false)}
         onStartNew={() => handleStartNew()}
+        onOpenCoffee={() => setIsCoffeeOpen(true)}
         onToast={pushToast}
       />
+
+      {/* Support: Buy Me a Coffee 3-Tier Whop Picker (<dialog>) */}
+      <CoffeeModal open={isCoffeeOpen} onClose={() => setIsCoffeeOpen(false)} />
 
       {/* XP Yellow Tooltip Toasts (anchored above System Tray — never covers window caps) */}
       <div

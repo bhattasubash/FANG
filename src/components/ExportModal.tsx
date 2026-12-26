@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@vercel/analytics';
 import { motion } from 'framer-motion';
+import { Coffee, Mail } from 'lucide-react';
 import { COPY, formatIssueStamp } from '@/lib/constants';
+import { buildFeedbackMailto } from '@/lib/support';
 import {
   exportCarouselZip,
   exportDoubleSpreadsZip,
@@ -23,6 +25,7 @@ interface ExportModalProps {
   open: boolean;
   onClose: () => void;
   onStartNew: () => void;
+  onOpenCoffee: () => void;
   onToast: (message: string) => void;
 }
 
@@ -73,6 +76,7 @@ export default function ExportModal({
   open,
   onClose,
   onStartNew,
+  onOpenCoffee,
   onToast,
 }: ExportModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -383,14 +387,36 @@ export default function ExportModal({
           )}
 
           {didPrint && (
-            <p className="mt-3 border border-[#c8c6b4] bg-[#ffffe1] px-2.5 py-1.5 text-[11.5px] font-bold text-[#111]">
-              {COPY.export.success}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-[#c8c6b4] bg-[#ffffe1] px-2.5 py-1.5 text-[11.5px] text-[#111]">
+              <span className="font-bold">{COPY.export.success}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={buildFeedbackMailto()}
+                  onClick={() => track('feedback_clicked', { source: 'export_success' })}
+                  className="xp-link text-[11px]"
+                >
+                  <Mail className="h-3 w-3" aria-hidden="true" />
+                  Feedback
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playXpClick();
+                    track('coffee_modal_opened', { source: 'export_success' });
+                    onOpenCoffee();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-[#8a5400] bg-[#ffe07d] px-2 py-0.5 text-[11px] font-bold text-[#3a1f04] hover:bg-[#ffd24d]"
+                >
+                  <Coffee className="h-3 w-3" aria-hidden="true" />
+                  Buy me a coffee
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Classic XP dialog buttons */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#d0ccc0] pt-3">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={onClose} className="xp-btn">
                 {COPY.export.keepShuffling}
               </button>
@@ -404,6 +430,30 @@ export default function ExportModal({
               >
                 {COPY.export.newIssue}
               </button>
+              {!didPrint && (
+                <>
+                  <a
+                    href={buildFeedbackMailto()}
+                    onClick={() => track('feedback_clicked', { source: 'export_footer' })}
+                    className="xp-link ml-1 text-[11px]"
+                  >
+                    <Mail className="h-3 w-3" aria-hidden="true" />
+                    Feedback
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playXpClick();
+                      track('coffee_modal_opened', { source: 'export_footer' });
+                      onOpenCoffee();
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-[#8a4300] underline underline-offset-2 hover:text-[#111]"
+                  >
+                    <Coffee className="h-3 w-3" aria-hidden="true" />
+                    Buy coffee
+                  </button>
+                </>
+              )}
             </div>
             <button
               type="button"

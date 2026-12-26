@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Trash2, FolderOpen, Download, MoreHorizontal } from 'lucide-react';
+import { Coffee, Download, FolderOpen, Mail, MoreHorizontal, Trash2 } from 'lucide-react';
+import { track } from '@vercel/analytics';
 import { ASSETS, COPY, formatShelfDate } from '@/lib/constants';
+import { buildFeedbackMailto } from '@/lib/support';
 import { playXpClick, playXpError } from '@/lib/foley';
 import type { ZineIssue } from '@/types/zine';
 import XpWindow from './XpWindow';
@@ -28,6 +30,7 @@ interface ZineDeskProps {
   onOpenIssue: (issue: ZineIssue) => void;
   onExportIssue: (issue: ZineIssue) => void;
   onDeleteIssue: (id: string) => void;
+  onOpenCoffee: () => void;
 }
 
 export default function ZineDesk({
@@ -42,6 +45,7 @@ export default function ZineDesk({
   onOpenIssue,
   onExportIssue,
   onDeleteIssue,
+  onOpenCoffee,
 }: ZineDeskProps) {
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(issues[0]?.id ?? null);
   const [menuIssueId, setMenuIssueId] = useState<string | null>(null);
@@ -209,6 +213,31 @@ export default function ZineDesk({
             <Link href="/what-is-a-zine" className="underline underline-offset-2 hover:text-[#111]">
               FAQ &amp; History
             </Link>
+            <span className="ml-auto flex items-center gap-2">
+              <a
+                href={buildFeedbackMailto()}
+                onClick={() => {
+                  playXpClick();
+                  track('feedback_clicked', { source: 'welcome_window' });
+                }}
+                className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#111]"
+              >
+                <Mail className="h-3 w-3" aria-hidden="true" />
+                Feedback
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  playXpClick();
+                  track('coffee_modal_opened', { source: 'welcome_window' });
+                  onOpenCoffee();
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#8a4300] underline underline-offset-2 hover:text-[#111]"
+              >
+                <Coffee className="h-3 w-3" aria-hidden="true" />
+                Buy Coffee
+              </button>
+            </span>
           </nav>
         </div>
       </XpWindow>
@@ -274,7 +303,29 @@ export default function ZineDesk({
               Compare zine makers
             </Link>
           </div>
-          <div className="mt-5 flex justify-end gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-3 text-[11px]">
+              <a
+                href={buildFeedbackMailto()}
+                onClick={() => track('feedback_clicked', { source: 'readme' })}
+                className="inline-flex items-center gap-1 underline hover:text-[#ff4d00]"
+              >
+                <Mail className="h-3 w-3" aria-hidden="true" />
+                Send feedback
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  playXpClick();
+                  track('coffee_modal_opened', { source: 'readme' });
+                  onOpenCoffee();
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#8a4300] underline hover:text-[#ff4d00]"
+              >
+                <Coffee className="h-3 w-3" aria-hidden="true" />
+                Buy Me a Coffee
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => onStartNew()}

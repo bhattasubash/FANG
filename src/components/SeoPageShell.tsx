@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ASSETS } from '@/lib/constants';
+import SupportActions from './SupportActions';
 
 interface SeoPageShellProps {
   currentPath: string;
@@ -79,6 +80,9 @@ export default function SeoPageShell({
             <p className="mt-1 max-w-md font-mono text-xs text-[#444]">
               Free · Runs in your browser · No login · Nothing leaves your device.
             </p>
+            <div className="mt-3">
+              <SupportActions />
+            </div>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
             <Link href="/" className="underline underline-offset-4 hover:text-[#ff4d00]">
