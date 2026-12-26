@@ -58,6 +58,16 @@ body {
   color: var(--xp-text);
 }
 
+/* Unlock native document scrolling on static SEO/guide/blog pages */
+html:has(.seo-page-root),
+body:has(.seo-page-root) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f4f0e8;
+}
+
 .xp-px-icon {
   image-rendering: pixelated;
   display: block;

@@ -23,7 +23,7 @@ export default function SeoPageShell({
   children,
 }: SeoPageShellProps) {
   return (
-    <div className="min-h-dvh bg-[#f4f0e8] text-[#111111]">
+    <div className="seo-page-root min-h-dvh bg-[#f4f0e8] text-[#111111]">
       <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#f4f0e8]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-3">
           <Link href="/" className="flex items-center gap-2.5 text-[#111111] no-underline">
