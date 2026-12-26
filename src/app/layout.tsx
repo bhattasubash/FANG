@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import { Anton, DM_Sans, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import {
   buildHomeJsonLd,
   SITE_DESCRIPTION,
@@ -8,6 +8,13 @@ import {
   SITE_URL,
 } from '@/lib/seo';
 import './globals.css';
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-sans-print',
+  display: 'swap',
+});
 
 const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
@@ -115,7 +122,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${anton.variable} ${jetbrainsMono.variable}`}
+      className={`${instrumentSerif.variable} ${anton.variable} ${jetbrainsMono.variable} ${dmSans.variable}`}
       data-tod="day"
     >
       <body className="antialiased selection:bg-[#316ac5] selection:text-white">

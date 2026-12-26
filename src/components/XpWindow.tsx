@@ -9,6 +9,8 @@ interface XpWindowProps {
   children: ReactNode;
   onClose?: () => void;
   onMinimize?: () => void;
+  onMaximize?: () => void;
+  isMaximized?: boolean;
   className?: string;
   showMinMax?: boolean;
 }
@@ -19,6 +21,8 @@ export default function XpWindow({
   children,
   onClose,
   onMinimize,
+  onMaximize,
+  isMaximized = false,
   className = '',
   showMinMax = true,
 }: XpWindowProps) {
@@ -28,11 +32,15 @@ export default function XpWindow({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, y: 8 }}
       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-      className={`xpwin ${className}`}
+      className={`xpwin ${
+        isMaximized
+          ? '!fixed !inset-0 !z-[60] !h-dvh !w-screen !max-w-none !rounded-none !border-0'
+          : className
+      }`}
       role="region"
       aria-label={title}
     >
-      <div className="xp-titlebar">
+      <div className="xp-titlebar" onDoubleClick={onMaximize}>
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">
           {icon}
         </span>
@@ -48,9 +56,11 @@ export default function XpWindow({
               />
               <button
                 type="button"
-                aria-label={`Maximize ${title}`}
-                disabled
-                className="xp-cap max opacity-75"
+                aria-label={isMaximized ? `Restore ${title}` : `Maximize ${title}`}
+                title={isMaximized ? 'Exit Focus mode' : 'Focus Canvas (Maximize)'}
+                onClick={onMaximize}
+                disabled={!onMaximize}
+                className={`xp-cap max ${onMaximize ? '' : 'opacity-75'}`}
               />
             </>
           )}

@@ -13,6 +13,7 @@
   --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-display: var(--font-display), "Anton", Impact, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-sans-print: var(--font-sans-print), "DM Sans", system-ui, sans-serif;
 }
 
 /* ============================================================
@@ -906,6 +907,80 @@ dialog.xp-dialog::backdrop {
   background-color: rgba(0, 12, 42, 0.45);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Fullscreen Preview Theater (<dialog> top-layer animation) */
+dialog.fang-theater-dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: #070606;
+  overflow: hidden;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.fang-theater-dialog {
+    transform: scale(0.985);
+  }
+}
+
+dialog.fang-theater-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.fang-theater-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.fang-theater-dialog[open] {
+    transform: scale(1);
+  }
+  @starting-style {
+    dialog.fang-theater-dialog[open] {
+      transform: scale(0.985);
+    }
+  }
+}
+
+dialog.fang-theater-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.fang-theater-dialog::backdrop {
+  background-color: rgba(7, 6, 6, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.fang-theater-dialog[open]::backdrop {
+  background-color: rgba(7, 6, 6, 0.92);
+}
+
+@starting-style {
+  dialog.fang-theater-dialog[open]::backdrop {
+    background-color: rgba(7, 6, 6, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.fang-theater-dialog,
+  dialog.fang-theater-dialog::backdrop {
+    transition-duration: 0.08s;
+  }
 }
 
 /* XP custom scrollbars (kayzee-xp exact) */

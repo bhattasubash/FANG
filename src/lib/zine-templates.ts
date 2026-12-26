@@ -27,7 +27,7 @@ export interface TemplateDefinition {
   palette: TemplatePalette;
   /** Optional preset swatches user can click to remix colors */
   swatches: { label: string; primary: string; accent: string; paper: string }[];
-  defaults: Omit<ZineBookContent, 'slotImages'>;
+  defaults: Omit<ZineBookContent, 'slotImages' | 'slotFraming'>;
 }
 
 export const EMULSION_OPTIONS: { id: EmulsionType; label: string; short: string }[] = [
@@ -90,7 +90,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
         'If only a few people get to feel this light, that is still enough to save a whole week inside one fold.',
       p5Headline: 'THROUGH THE\nAFTERNOON',
       p6Headline: 'STAY OPEN',
-      p6Subhead: 'THE FREEDOM OF KEEPING IT RAW.',
+      p6Subhead: 'Keep the blurry ones too.',
       p6Body:
         'Looking back at these frames feels like reopening a window after rain. Every face, chair, and shadow holds its place cleanly in the memory.',
       p6Footer: 'THEY STEPPED OUT, LAUGHING, INTO THE LAST BRIGHT HOUR OF THE DAY.',
@@ -98,7 +98,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
         '“I could not explain why this ordinary day mattered so much — so I printed it before the feeling faded.”',
       backHighlight: 'printed it',
       backVertical: 'KEEP IT REAL',
-      backColophon: 'Zine designed with FANG XP',
+      backColophon: 'Printed with FANG Press',
     },
   },
   {
@@ -159,7 +159,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
         '“When it finally clears, we will recognize each other by the light we kept on.”',
       backHighlight: 'light we kept',
       backVertical: 'LISTEN TO THE LIGHT',
-      backColophon: 'Printed in Cobalt & Carbon · FANG XP',
+      backColophon: 'Cobalt & Carbon · FANG Press',
     },
   },
   {
@@ -215,7 +215,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
         '“Ordinary afternoons are the real classics. Put them in print before the camera roll buries them.”',
       backHighlight: 'real classics',
       backVertical: 'ARCHIVE ISSUE',
-      backColophon: 'Cut, sequenced & printed with FANG XP',
+      backColophon: 'Cut, taped & printed with FANG Press',
     },
   },
   {
@@ -243,7 +243,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
     defaults: {
       coverTitle: 'PULSE',
       coverSubtitle: 'EXPLORING THE MOMENTS THAT SHAPE OUR WEEK',
-      coverKicker: 'ISSUE 01 // SPECIAL EDITION',
+      coverKicker: 'Issue 01 · First Printing',
       coverYear: '2026',
       coverBadge: 'JANUARY EDITION',
       p1Title: "Editor's\nNote",
@@ -268,11 +268,11 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
       p6Subhead: 'ISSUE 01 · PHOTO ESSAY',
       p6Body:
         'Pair a full-bleed hero image with narrow editorial captions so your photos feel like a real magazine spread.',
-      p6Footer: 'PULSE // PRINTED LOCALLY WITH FANG XP',
+      p6Footer: 'Pulse · Printed at home with FANG Press',
       backQuote: '“Good taste is knowing what to leave on the cutting room floor.”',
       backHighlight: 'cutting room floor',
       backVertical: 'ISSUE 01 · 2026',
-      backColophon: 'PULSE Edition · FANG XP',
+      backColophon: 'Pulse Edition · FANG Press',
     },
   },
   {
@@ -328,7 +328,7 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
       backQuote: '“Less noise, stronger color, better rhythm.”',
       backHighlight: 'stronger color',
       backVertical: 'COLORED PHOTOGRAPHY',
-      backColophon: 'Minimalist Essay · FANG XP',
+      backColophon: 'Short Essay · FANG Press',
     },
   },
   {
@@ -358,18 +358,18 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
       coverSubtitle: 'LIFESTYLE',
       coverKicker: 'INSPIRATION FOR EVERYDAY LIVING · ISSUE 01',
       coverYear: '2026',
-      coverBadge: 'NO. 001 // LOOKBOOK',
+      coverBadge: 'No. 01 · Lookbook',
       p1Title: 'HOME\nIS A\nFEELING',
       p1Meta: '01',
       p1Body:
         'A quiet visual selection of textures, light, and small corners worth remembering. Every piece tells its own unhurried story.',
       p1CreditsLeft: 'Material\nPaper · Wood · Light',
-      p1CreditsRight: 'Edition\nNO. 001 // 2026',
+      p1CreditsRight: 'Edition\nNo. 01 · 2026',
       p2TitleTop: 'RENDER',
       p2TitleBottom: '02',
       p2Caption: 'Full-height architectural frame anchored to the bottom edge.',
       p3Label: 'STYLE:\nSIGNATURE',
-      p3Coords: 'NO. 001 // LOOKBOOK',
+      p3Coords: 'No. 01 · Lookbook',
       p3Body: 'Four calm details arranged against wide uncoated white space with generous margins.',
       p3Credits: 'Index\n01 Morning\n02 Veranda\n03 Portrait\n04 Still Life',
       p4BodyTop: 'THIS\nSEASON’S\nICONS',
@@ -380,11 +380,11 @@ export const ZINE_TEMPLATES: TemplateDefinition[] = [
       p6Subhead: 'CURATED PHOTO SELECTION',
       p6Body:
         'Clean hairline dividers, light serif watermarks, and dark inverted footer bands tie the whole issue into one cohesive book.',
-      p6Footer: 'NO. 001 // LOOKBOOK · FANG XP',
+      p6Footer: 'No. 01 · Lookbook · FANG Press',
       backQuote: 'HOME IS A FEELING',
       backHighlight: 'FEELING',
       backVertical: 'LOOKBOOK 01',
-      backColophon: 'NO. 001 // FANG XP ARCHIVE',
+      backColophon: 'No. 01 · FANG Press',
     },
   },
   {
@@ -510,7 +510,7 @@ export function getEmulsionFilter(emulsion: EmulsionType): string {
 export type BookSectionId = 'cover' | 'spread-1' | 'spread-2' | 'spread-3' | 'back';
 
 export interface EditableFieldSpec {
-  key: keyof Omit<ZineBookContent, 'slotImages' | 'primaryColor' | 'accentColor' | 'paperColor'>;
+  key: keyof Omit<ZineBookContent, 'slotImages' | 'slotFraming' | 'primaryColor' | 'accentColor' | 'paperColor'>;
   label: string;
   multiline?: boolean;
 }

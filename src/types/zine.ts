@@ -16,6 +16,57 @@ export type TemplateId =
 
 export type EmulsionType = 'natural' | 'warm-film' | 'duotone-accent' | 'bw-xerox' | 'riso-blue';
 
+export type SlotMaskKind = 'rect' | 'circle' | 'torn' | 'polaroid';
+
+export interface SlotFraming {
+  /** Horizontal focal point percentage [0..100] */
+  x: number;
+  /** Vertical focal point percentage [0..100] */
+  y: number;
+  /** Zoom multiplier [1..3] */
+  zoom: number;
+  /** Optional photo frame mask */
+  mask?: SlotMaskKind;
+}
+
+export type PrintEffectType =
+  | 'none'
+  | 'halftone'
+  | 'dither'
+  | 'photocopy'
+  | 'duotone'
+  | 'posterize';
+
+export type PageShadowPreset = 'flat' | 'paper' | 'cardstock' | 'raised';
+
+export type CanvasSurfaceMode = 'draft' | 'darkroom';
+
+export type OverlayElementKind = 'asset' | 'shape' | 'stamp' | 'tape';
+
+export interface ZineOverlayElement {
+  id: string;
+  /** Target section: 'cover' | 'spread-1' | 'spread-2' | 'spread-3' | 'back' | 'classic' */
+  section: string;
+  kind: OverlayElementKind;
+  /** Item identifier in src/lib/element-library.ts */
+  itemId: string;
+  /** Center X / Y in percent [0..100] */
+  xPct: number;
+  yPct: number;
+  /** Width in percent of sheet width [4..65] */
+  widthPct: number;
+  /** Rotation in degrees [-180..180] */
+  rotation: number;
+  /** Opacity [0.15..1] */
+  opacity: number;
+  /** Optional fill/ink color for shapes and stamps */
+  color?: string;
+  /** Optional stroke color for shapes */
+  strokeColor?: string;
+  /** Stacking order inside the overlay layer */
+  zIndex: number;
+}
+
 export interface ZineBookContent {
   /** Cover */
   coverTitle: string;
@@ -56,6 +107,8 @@ export interface ZineBookContent {
   backColophon: string;
   /** Per-slot image overrides (slotKey -> dropId OR custom data URL) */
   slotImages: Record<string, string>;
+  /** Optional per-slot pan/zoom/mask framing */
+  slotFraming?: Record<string, SlotFraming>;
   /** Optional custom palette override */
   primaryColor?: string;
   accentColor?: string;
@@ -87,6 +140,16 @@ export interface ZineIssue {
   templateId?: TemplateId;
   emulsion?: EmulsionType;
   zineBook?: ZineBookContent;
+  /** Optional print-native sheet effect */
+  printEffect?: PrintEffectType;
+  /** Optional physical page elevation shadow preset */
+  pageShadow?: PageShadowPreset;
+  /** Optional darkroom vs drafting-grid canvas background */
+  canvasMode?: CanvasSurfaceMode;
+  /** Optional user-placed stickers, tapes, stamps & shapes per section */
+  overlays?: ZineOverlayElement[];
+  /** Optional freehand ink/marker drawing layer PNG data URL per section */
+  drawings?: Record<string, string>;
 }
 
 export type TapeVariant =

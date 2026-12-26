@@ -24,23 +24,25 @@ interface ExportModalProps {
   onToast: (message: string) => void;
 }
 
-const FORMAT_OPTIONS: { id: ExportFormat; title: string; sub: string; cta: string; icon: string }[] = [
+const FORMAT_OPTIONS: {
+  id: ExportFormat;
+  group: 'screens' | 'printing';
+  title: string;
+  sub: string;
+  cta: string;
+  icon: string;
+}[] = [
   {
     id: 'carousel',
+    group: 'screens',
     title: '4:5 Carousel (ZIP)',
     sub: 'Cover + 01–06 + Back (IG)',
     cta: 'Download Pages (ZIP)',
     icon: '/assets/xp-icons/zip.png',
   },
   {
-    id: 'spreads',
-    title: 'Double Spreads (ZIP)',
-    sub: 'Paired spreads (Flipsnack)',
-    cta: 'Download Spreads (ZIP)',
-    icon: '/assets/xp-icons/spread-view.png',
-  },
-  {
     id: 'story',
+    group: 'screens',
     title: '9:16 Story Card',
     sub: 'IG & WhatsApp vertical PNG',
     cta: 'Download Story PNG',
@@ -48,10 +50,19 @@ const FORMAT_OPTIONS: { id: ExportFormat; title: string; sub: string; cta: strin
   },
   {
     id: 'foldy',
+    group: 'printing',
     title: '8-Page Foldy Sheet',
     sub: 'A4 print, cut & fold zine',
     cta: 'Download Print Sheet',
     icon: '/assets/xp-icons/print-file.png',
+  },
+  {
+    id: 'spreads',
+    group: 'printing',
+    title: 'Double Spreads (ZIP)',
+    sub: 'Paired spreads (portfolio & print)',
+    cta: 'Download Spreads (ZIP)',
+    icon: '/assets/xp-icons/spread-view.png',
   },
 ];
 
@@ -158,50 +169,57 @@ export default function ExportModal({
         </div>
 
         <div className="xp-win-body p-4">
-          <fieldset className="xp-groupbox">
-            <legend>Output Format</legend>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {FORMAT_OPTIONS.map((opt) => {
-                const disabled = isClassic && (opt.id === 'spreads' || opt.id === 'foldy');
-                return (
-                  <label
-                    key={opt.id}
-                    className={`flex items-start gap-2 rounded-[2px] border p-1.5 text-[11.5px] ${
-                      disabled
-                        ? 'cursor-not-allowed border-[#d0ccc0] opacity-45'
-                        : format === opt.id
-                          ? 'cursor-pointer border-[#003c74] bg-[#dce8fc]'
-                          : 'cursor-pointer border-[#c4c0b4] bg-white hover:bg-[#f4f8ff]'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="export-format"
-                      disabled={disabled}
-                      checked={format === opt.id}
-                      onChange={() => {
-                        playXpClick();
-                        setFormat(opt.id);
-                        setDidPrint(false);
-                      }}
-                      className="mt-1"
-                    />
-                    <img
-                      src={opt.icon}
-                      alt=""
-                      width={18}
-                      height={18}
-                      className="mt-0.5 h-[18px] w-[18px] shrink-0 object-contain"
-                    />
-                    <span>
-                      <span className="block font-bold leading-tight">{opt.title}</span>
-                      <span className="block text-[10px] text-[#5b5a52]">{opt.sub}</span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {([
+              { key: 'screens', label: 'For screens' },
+              { key: 'printing', label: 'For printing' },
+            ] as const).map((group) => (
+              <fieldset key={group.key} className="xp-groupbox">
+                <legend>{group.label}</legend>
+                <div className="flex flex-col gap-1.5">
+                  {FORMAT_OPTIONS.filter((opt) => opt.group === group.key).map((opt) => {
+                    const disabled = isClassic && (opt.id === 'spreads' || opt.id === 'foldy');
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`flex items-start gap-2 rounded-[2px] border p-1.5 text-[11.5px] ${
+                          disabled
+                            ? 'cursor-not-allowed border-[#d0ccc0] opacity-45'
+                            : format === opt.id
+                              ? 'cursor-pointer border-[#003c74] bg-[#dce8fc]'
+                              : 'cursor-pointer border-[#c4c0b4] bg-white hover:bg-[#f4f8ff]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="export-format"
+                          disabled={disabled}
+                          checked={format === opt.id}
+                          onChange={() => {
+                            playXpClick();
+                            setFormat(opt.id);
+                            setDidPrint(false);
+                          }}
+                          className="mt-1"
+                        />
+                        <img
+                          src={opt.icon}
+                          alt=""
+                          width={18}
+                          height={18}
+                          className="mt-0.5 h-[18px] w-[18px] shrink-0 object-contain"
+                        />
+                        <span>
+                          <span className="block font-bold leading-tight">{opt.title}</span>
+                          <span className="block text-[10px] text-[#5b5a52]">{opt.sub}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+          </div>
 
           {/* Live Proof Preview Box */}
           <div

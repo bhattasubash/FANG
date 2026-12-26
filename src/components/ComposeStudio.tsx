@@ -26,16 +26,32 @@ import {
   getTemplatePalette,
   type BookSectionId,
 } from '@/lib/zine-templates';
+import {
+  PAGE_SHADOW_OPTIONS,
+  PRINT_EFFECT_OPTIONS,
+  getPageShadowCss,
+  getPrintEffectFilter,
+} from '@/lib/print-effects';
+import type { LibraryItem } from '@/lib/element-library';
 import type {
+  CanvasSurfaceMode,
   ChaosLevel,
   EmulsionType,
+  PageShadowPreset,
   PresetType,
+  PrintEffectType,
+  SlotFraming,
   TemplateId,
   TextureType,
   ZineBookContent,
   ZineIssue,
+  ZineOverlayElement,
 } from '@/types/zine';
 import { CropMark, RulerTicks, TapeStrip } from './PrintIcons';
+import PreviewTheater from './PreviewTheater';
+import DrawingCanvasLayer from './DrawingCanvasLayer';
+import StudioDock, { type DockToolMode } from './StudioDock';
+import ZineOverlayLayer, { PrintEffectOverlay } from './ZineOverlayLayer';
 import ZinePageRenderer, { type EditableFieldKey } from './ZinePageRenderer';
 import XpWindow from './XpWindow';
 import { IconPrinter, IconZineStudio } from './XpIcons';
@@ -87,11 +103,19 @@ export default function ComposeStudio({
   const [activeTool, setActiveTool] = useState<RailTool>('templates');
   const [paneOpen, setPaneOpen] = useState(true);
   const [showGuides, setShowGuides] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(false);
   const [zoom, setZoom] = useState(100);
 
   const [selectedField, setSelectedField] = useState<EditableFieldKey | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [selectedDropId, setSelectedDropId] = useState<string | null>(null);
+  const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(null);
+
+  // Physical dock drawing & craft mode
+  const [dockMode, setDockMode] = useState<DockToolMode>('select');
+  const [drawColor, setDrawColor] = useState<string>('#FF4D00');
+  const [drawSize, setDrawSize] = useState<number>(10);
 
   // Undo / Redo snapshot history for issue edits & shuffles
   const [history, setHistory] = useState<Partial<ZineIssue>[]>([]);
@@ -109,21 +133,27 @@ export default function ComposeStudio({
   const selectedDrop = issue.drops.find((d) => d.id === selectedDropId) ?? null;
   const stampText = formatIssueStamp(issue.issueNumber, issue.dateLabel);
 
+  const snapshotIssue = (): Partial<ZineIssue> => ({
+    templateId: issue.templateId,
+    emulsion: issue.emulsion,
+    preset: issue.preset,
+    texture: issue.texture,
+    chaos: issue.chaos,
+    layoutSeed: issue.layoutSeed,
+    title: issue.title,
+    printEffect: issue.printEffect,
+    pageShadow: issue.pageShadow,
+    canvasMode: issue.canvasMode,
+    overlays: issue.overlays ? issue.overlays.map((o) => ({ ...o })) : undefined,
+    drawings: issue.drawings ? { ...issue.drawings } : undefined,
+    zineBook: issue.zineBook
+      ? { ...issue.zineBook, slotImages: { ...issue.zineBook.slotImages } }
+      : undefined,
+  });
+
   const commitPatch = (patch: Partial<ZineIssue>, recordHistory = true) => {
     if (recordHistory) {
-      setHistory((prev) => [
-        ...prev.slice(-19),
-        {
-          templateId: issue.templateId,
-          emulsion: issue.emulsion,
-          preset: issue.preset,
-          texture: issue.texture,
-          chaos: issue.chaos,
-          layoutSeed: issue.layoutSeed,
-          title: issue.title,
-          zineBook: issue.zineBook ? { ...issue.zineBook, slotImages: { ...issue.zineBook.slotImages } } : undefined,
-        },
-      ]);
+      setHistory((prev) => [...prev.slice(-19), snapshotIssue()]);
       setFuture([]);
     }
     onUpdate(patch);
@@ -133,19 +163,7 @@ export default function ComposeStudio({
     if (history.length === 0) return;
     playXpClick();
     const prev = history[history.length - 1];
-    setFuture((f) => [
-      {
-        templateId: issue.templateId,
-        emulsion: issue.emulsion,
-        preset: issue.preset,
-        texture: issue.texture,
-        chaos: issue.chaos,
-        layoutSeed: issue.layoutSeed,
-        title: issue.title,
-        zineBook: issue.zineBook,
-      },
-      ...f.slice(0, 19),
-    ]);
+    setFuture((f) => [snapshotIssue(), ...f.slice(0, 19)]);
     setHistory((h) => h.slice(0, -1));
     onUpdate(prev);
   };
@@ -154,21 +172,106 @@ export default function ComposeStudio({
     if (future.length === 0) return;
     playXpClick();
     const next = future[0];
-    setHistory((h) => [
-      ...h.slice(-19),
-      {
-        templateId: issue.templateId,
-        emulsion: issue.emulsion,
-        preset: issue.preset,
-        texture: issue.texture,
-        chaos: issue.chaos,
-        layoutSeed: issue.layoutSeed,
-        title: issue.title,
-        zineBook: issue.zineBook,
-      },
-    ]);
+    setHistory((h) => [...h.slice(-19), snapshotIssue()]);
     setFuture((f) => f.slice(1));
     onUpdate(next);
+  };
+
+  const activeSectionKey = isClassic ? 'classic' : section;
+  const sectionOverlays = useMemo(
+    () => (issue.overlays ?? []).filter((o) => o.section === activeSectionKey),
+    [issue.overlays, activeSectionKey]
+  );
+  const sectionDrawing = issue.drawings?.[activeSectionKey];
+
+  const handleAddLibraryItem = (item: LibraryItem, color?: string) => {
+    const existing = issue.overlays ?? [];
+    const maxZ = existing.reduce((m, o) => Math.max(m, o.zIndex), 0);
+    const jitterX = ((existing.length * 7) % 18) - 9;
+    const jitterY = ((existing.length * 5) % 14) - 7;
+    const el: ZineOverlayElement = {
+      id: `ov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      section: activeSectionKey,
+      kind: item.kind,
+      itemId: item.id,
+      xPct: 50 + jitterX,
+      yPct: 50 + jitterY,
+      widthPct: item.defaultWidthPct,
+      rotation: item.defaultRotation,
+      opacity: item.kind === 'tape' ? 0.92 : 1,
+      color: color ?? item.defaultColor,
+      zIndex: maxZ + 1,
+    };
+    setDockMode('select');
+    setSelectedField(null);
+    setSelectedSlot(null);
+    setSelectedDropId(null);
+    setSelectedOverlayId(el.id);
+    if (viewMode === 'grid') setViewMode('editor');
+    commitPatch({ overlays: [...existing, el] });
+    onToast(`Added ${item.label} — drag to place`);
+  };
+
+  const handleUpdateOverlay = (
+    id: string,
+    patch: Partial<ZineOverlayElement>,
+    recordHistory = true
+  ) => {
+    const next = (issue.overlays ?? []).map((o) => (o.id === id ? { ...o, ...patch } : o));
+    commitPatch({ overlays: next }, recordHistory);
+  };
+
+  const handleDuplicateOverlay = (id: string) => {
+    const src = (issue.overlays ?? []).find((o) => o.id === id);
+    if (!src) return;
+    playXpClick();
+    const maxZ = (issue.overlays ?? []).reduce((m, o) => Math.max(m, o.zIndex), 0);
+    const copy: ZineOverlayElement = {
+      ...src,
+      id: `ov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      xPct: Math.min(92, src.xPct + 4),
+      yPct: Math.min(92, src.yPct + 4),
+      zIndex: maxZ + 1,
+    };
+    setSelectedOverlayId(copy.id);
+    commitPatch({ overlays: [...(issue.overlays ?? []), copy] });
+  };
+
+  const handleDeleteOverlay = (id: string) => {
+    playXpClick();
+    setSelectedOverlayId(null);
+    commitPatch({ overlays: (issue.overlays ?? []).filter((o) => o.id !== id) });
+  };
+
+  const handleCommitDrawing = (dataUrl: string | undefined) => {
+    const nextDrawings = { ...(issue.drawings ?? {}) };
+    if (dataUrl) {
+      nextDrawings[activeSectionKey] = dataUrl;
+    } else {
+      delete nextDrawings[activeSectionKey];
+    }
+    commitPatch({ drawings: nextDrawings });
+  };
+
+  const handleChangeFieldInline = (
+    field: EditableFieldKey,
+    value: string,
+    recordHistory = false
+  ) => {
+    handleUpdateBook({ [field]: value } as Partial<ZineBookContent>, recordHistory);
+  };
+
+  const handleUpdateSlotFraming = (
+    slotKey: string,
+    patch: Partial<SlotFraming>,
+    recordHistory = true
+  ) => {
+    const cur = book.slotFraming?.[slotKey] ?? { x: 50, y: 50, zoom: 1, mask: 'rect' as const };
+    const nextFraming = {
+      ...(book.slotFraming ?? {}),
+      [slotKey]: { ...cur, ...patch },
+    };
+    handleUpdateBook({ slotFraming: nextFraming }, recordHistory);
   };
 
   const handleSelectTemplate = (tplId: TemplateId) => {
@@ -394,6 +497,11 @@ export default function ComposeStudio({
       icon={<IconZineStudio size={16} />}
       onClose={onCloseWindow}
       onMinimize={onCloseWindow}
+      onMaximize={() => {
+        playXpClick();
+        setIsFocusMode((m) => !m);
+      }}
+      isMaximized={isFocusMode}
       className="w-full max-w-[1160px] h-[min(740px,calc(100dvh-52px))]"
     >
       <input
@@ -434,6 +542,16 @@ export default function ComposeStudio({
           className="xp-menubar-item"
         >
           View
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            playXpClick();
+            setPreviewOpen(true);
+          }}
+          className="xp-menubar-item"
+        >
+          Preview
         </button>
         <button type="button" onClick={onOpenExport} className="xp-menubar-item">
           Export
@@ -536,8 +654,34 @@ export default function ComposeStudio({
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <span className="hidden text-[10.5px] font-bold text-[#5a584f] xl:inline">
-            Click any text or photo to edit · Space to remix
+            Double-click text to edit · Drag photo to pan
           </span>
+          <button
+            type="button"
+            onClick={() => {
+              playXpClick();
+              setIsFocusMode((m) => !m);
+            }}
+            aria-pressed={isFocusMode}
+            title="Expand canvas edge-to-edge"
+            className={`xp-btn px-2 ${isFocusMode ? 'default' : ''}`}
+            style={{ minWidth: 0 }}
+          >
+            {isFocusMode ? 'Restore' : 'Focus'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playXpClick();
+              setPreviewOpen(true);
+            }}
+            title="Open distraction-free preview theater"
+            className="xp-btn px-2.5"
+            style={{ minWidth: 0 }}
+          >
+            <XpImg src="/assets/xp-icons/viewer.png" size={13} />
+            Preview
+          </button>
           <button
             type="button"
             onClick={onOpenExport}
@@ -687,6 +831,82 @@ export default function ComposeStudio({
                       {opt.label}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="xp-sidepane-box">
+                <h3>Print Effect</h3>
+                <div className="xp-sidepane-body grid grid-cols-2 gap-1">
+                  {PRINT_EFFECT_OPTIONS.map((opt) => {
+                    const cur: PrintEffectType = issue.printEffect ?? 'none';
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        title={opt.hint}
+                        onClick={() => {
+                          playXpClick();
+                          commitPatch({ printEffect: opt.id });
+                        }}
+                        className={`xp-btn h-[22px] justify-center px-1 text-[10px] ${
+                          cur === opt.id ? 'default' : ''
+                        }`}
+                        style={{ minWidth: 0 }}
+                      >
+                        {opt.short}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="xp-sidepane-box">
+                <h3>Page Elevation</h3>
+                <div className="xp-sidepane-body grid grid-cols-2 gap-1">
+                  {PAGE_SHADOW_OPTIONS.map((opt) => {
+                    const cur: PageShadowPreset = issue.pageShadow ?? 'cardstock';
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          playXpClick();
+                          commitPatch({ pageShadow: opt.id });
+                        }}
+                        className={`xp-btn h-[22px] justify-center px-1 text-[10px] ${
+                          cur === opt.id ? 'default' : ''
+                        }`}
+                        style={{ minWidth: 0 }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="xp-sidepane-box">
+                <h3>Desk Surface</h3>
+                <div className="xp-sidepane-body grid grid-cols-2 gap-1">
+                  {(['draft', 'darkroom'] as CanvasSurfaceMode[]).map((mode) => {
+                    const cur = issue.canvasMode ?? 'draft';
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => {
+                          playXpClick();
+                          commitPatch({ canvasMode: mode });
+                        }}
+                        className={`xp-btn h-[22px] justify-center px-1 text-[10px] ${
+                          cur === mode ? 'default' : ''
+                        }`}
+                        style={{ minWidth: 0 }}
+                      >
+                        {mode === 'draft' ? 'Graph Paper' : 'Darkroom'}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -853,6 +1073,11 @@ export default function ComposeStudio({
                     <button
                       key={drop.id}
                       type="button"
+                      draggable={!isClassic}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/fang-drop-id', drop.id);
+                        e.dataTransfer.effectAllowed = 'copy';
+                      }}
                       onClick={() => {
                         if (!isClassic && selectedSlot) {
                           handleAssignDropToSlot(selectedSlot, drop.id);
@@ -951,12 +1176,21 @@ export default function ComposeStudio({
 
         {/* Center Clean Dotted-Grid Drafting Canvas */}
         <div
-          className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
-          style={{
-            backgroundColor: '#e9e7ee',
-            backgroundImage: 'radial-gradient(rgba(82, 78, 98, 0.24) 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-          }}
+          className="relative flex min-w-0 flex-1 flex-col overflow-hidden transition-colors duration-200"
+          style={
+            issue.canvasMode === 'darkroom'
+              ? {
+                  backgroundColor: '#191716',
+                  backgroundImage: 'radial-gradient(rgba(244, 240, 232, 0.11) 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                }
+              : {
+                  backgroundColor: '#ece9e1',
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(49,106,197,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(49,106,197,0.065) 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                }
+          }
         >
           {/* Top Booklet Page Tabs Strip */}
           {!isClassic && (
@@ -983,21 +1217,35 @@ export default function ComposeStudio({
           )}
 
           <div
-            className="xp-scroll flex flex-1 items-center justify-center p-4 sm:p-6"
+            className="xp-scroll flex flex-1 items-center justify-center p-4 pb-16 sm:p-6 sm:pb-20"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 setSelectedField(null);
                 setSelectedSlot(null);
                 setSelectedDropId(null);
+                setSelectedOverlayId(null);
               }
             }}
           >
             {isClassic ? (
               <div
-                style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'center center' }}
-                className="relative aspect-[4/5] h-[540px] w-auto shrink-0 overflow-hidden border border-[#1a1a1a] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-transform duration-150"
+                style={{
+                  transform: `scale(${zoom / 100})`,
+                  transformOrigin: 'center center',
+                  boxShadow: getPageShadowCss(issue.pageShadow),
+                }}
+                className="relative aspect-[4/5] h-[540px] w-auto shrink-0 overflow-visible border border-[#1a1a1a]/30 transition-transform duration-150"
               >
-                <div className="relative h-full w-full" style={{ backgroundColor: canvasBg }}>
+                <div
+                  className="relative h-full w-full overflow-hidden"
+                  style={{
+                    backgroundColor: canvasBg,
+                    filter:
+                      getPrintEffectFilter(issue.printEffect) !== 'none'
+                        ? getPrintEffectFilter(issue.printEffect)
+                        : undefined,
+                  }}
+                >
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={classicTextureStyle()} />
                   <RulerTicks orientation="horizontal" className="pointer-events-none absolute inset-x-0 top-0 z-[5]" />
                   <RulerTicks orientation="vertical" className="pointer-events-none absolute inset-y-0 left-0 z-[5]" />
@@ -1069,7 +1317,29 @@ export default function ComposeStudio({
                     <span>{stampText}</span>
                     <span>FANG</span>
                   </div>
+                  <PrintEffectOverlay effect={issue.printEffect} accentColor={pal.accent} />
                 </div>
+                <ZineOverlayLayer
+                    overlays={sectionOverlays}
+                    drawingDataUrl={sectionDrawing}
+                    interactive={dockMode === 'select'}
+                    selectedId={selectedOverlayId}
+                    onSelect={(id) => {
+                      setSelectedOverlayId(id);
+                      if (id) setSelectedDropId(null);
+                    }}
+                    onUpdateOverlay={handleUpdateOverlay}
+                    onDuplicateOverlay={handleDuplicateOverlay}
+                    onDeleteOverlay={handleDeleteOverlay}
+                  />
+                  <DrawingCanvasLayer
+                    active={dockMode !== 'select'}
+                    tool={dockMode === 'select' ? 'marker' : dockMode}
+                    color={drawColor}
+                    size={drawSize}
+                    existingDataUrl={sectionDrawing}
+                    onCommit={handleCommitDrawing}
+                  />
               </div>
             ) : viewMode === 'grid' ? (
               <div className="grid w-full max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1105,11 +1375,14 @@ export default function ComposeStudio({
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: zoom / 100 }}
                 transition={{ duration: 0.18 }}
-                style={{ transformOrigin: 'center center' }}
-                className={`relative shrink-0 overflow-hidden bg-white shadow-[0_18px_46px_rgba(32,28,44,0.28)] ring-1 ring-[#1a1a1a]/20 ${
+                style={{
+                  transformOrigin: 'center center',
+                  boxShadow: getPageShadowCss(issue.pageShadow),
+                }}
+                className={`relative shrink-0 overflow-visible bg-white ${
                   isSpreadSection
                     ? 'aspect-[8/5] w-[min(740px,96%)]'
-                    : 'aspect-[4/5] h-[min(545px,76dvh)] w-auto'
+                    : 'aspect-[4/5] h-[min(480px,64dvh)] w-auto'
                 }`}
               >
                 <ZinePageRenderer
@@ -1120,45 +1393,88 @@ export default function ComposeStudio({
                   selectedSlot={selectedSlot}
                   onSelectField={handleSelectFieldOnCanvas}
                   onSelectSlot={handleSelectSlotOnCanvas}
-                  interactive
+                  onChangeField={handleChangeFieldInline}
+                  onUpdateSlotFraming={handleUpdateSlotFraming}
+                  onDropToSlot={handleAssignDropToSlot}
+                  interactive={dockMode === 'select'}
+                  suppressOverlays
+                />
+                <ZineOverlayLayer
+                  overlays={sectionOverlays}
+                  drawingDataUrl={sectionDrawing}
+                  interactive={dockMode === 'select'}
+                  selectedId={selectedOverlayId}
+                  onSelect={(id) => {
+                    setSelectedOverlayId(id);
+                    if (id) {
+                      setSelectedField(null);
+                      setSelectedSlot(null);
+                    }
+                  }}
+                  onUpdateOverlay={handleUpdateOverlay}
+                  onDuplicateOverlay={handleDuplicateOverlay}
+                  onDeleteOverlay={handleDeleteOverlay}
+                />
+                <DrawingCanvasLayer
+                  active={dockMode !== 'select'}
+                  tool={dockMode === 'select' ? 'marker' : dockMode}
+                  color={drawColor}
+                  size={drawSize}
+                  existingDataUrl={sectionDrawing}
+                  onCommit={handleCommitDrawing}
                 />
               </motion.div>
             )}
           </div>
 
-          {/* Bottom-left Floating Zoom Bar (hidden in All Pages grid) */}
+          {/* Physical Bottom Craft Dock (hidden in All Pages grid) */}
           {viewMode !== 'grid' && (
-            <div className="pointer-events-auto absolute bottom-2.5 left-2.5 z-30 flex items-center gap-1 rounded-[4px] border border-[#b7b3a6] bg-[#f8f7f2]/95 px-1.5 py-0.5 shadow-[0_4px_14px_rgba(0,0,0,0.18)]">
+            <StudioDock
+              activeMode={dockMode}
+              onModeChange={(mode) => {
+                setDockMode(mode);
+                if (mode !== 'select') {
+                  setSelectedOverlayId(null);
+                  setSelectedField(null);
+                  setSelectedSlot(null);
+                }
+              }}
+              drawColor={drawColor}
+              onDrawColorChange={setDrawColor}
+              drawSize={drawSize}
+              onDrawSizeChange={setDrawSize}
+              hasDrawing={Boolean(sectionDrawing)}
+              onClearDrawing={() => handleCommitDrawing(undefined)}
+              onAddItem={handleAddLibraryItem}
+            />
+          )}
+
+          {/* Bottom-right Floating Compact Zoom Pill (hidden in All Pages grid) */}
+          {viewMode !== 'grid' && (
+            <div className="pointer-events-auto absolute bottom-3 right-2.5 z-30 hidden items-center gap-0.5 rounded-full border border-[#1A1A1A]/20 bg-[#F6F1E7]/95 px-1.5 py-0.5 shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur-md md:flex">
               <button
                 type="button"
                 aria-label="Zoom out"
                 onClick={() => setZoom((z) => Math.max(50, z - 10))}
-                className="xp-btn font-mono text-[13px] font-bold leading-none"
-                style={{ minWidth: 22, width: 22, height: 22, padding: 0 }}
+                className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[13px] font-bold leading-none text-[#1a1a1a] hover:bg-black/8"
               >
                 −
               </button>
-              <span className="min-w-[36px] text-center font-mono text-[10.5px] font-bold text-[#1a1a1a]">
+              <button
+                type="button"
+                onClick={() => setZoom(100)}
+                title="Reset zoom to 100%"
+                className="min-w-[38px] text-center font-mono text-[10px] font-bold text-[#1a1a1a] hover:text-[#FF4D00]"
+              >
                 {zoom}%
-              </span>
+              </button>
               <button
                 type="button"
                 aria-label="Zoom in"
                 onClick={() => setZoom((z) => Math.min(130, z + 10))}
-                className="xp-btn font-mono text-[13px] font-bold leading-none"
-                style={{ minWidth: 22, width: 22, height: 22, padding: 0 }}
+                className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[13px] font-bold leading-none text-[#1a1a1a] hover:bg-black/8"
               >
                 +
-              </button>
-              <span className="mx-0.5 h-3.5 w-px bg-[#c9c5b8]" />
-              <button
-                type="button"
-                onClick={() => setZoom(100)}
-                className="xp-btn px-1.5 text-[10px] font-bold"
-                style={{ minWidth: 0, height: 22, padding: '0 6px' }}
-              >
-                <XpImg src="/assets/xp-icons/zoom.png" size={12} />
-                Fit
               </button>
             </div>
           )}
@@ -1211,6 +1527,14 @@ export default function ComposeStudio({
         <span className="xp-status-cell hidden sm:flex">Texture: {issue.texture}</span>
         <span className="xp-status-cell">Zoom: {zoom}%</span>
       </div>
+
+      <PreviewTheater
+        issue={issue}
+        open={previewOpen}
+        initialSection={section}
+        onClose={() => setPreviewOpen(false)}
+        onOpenExport={onOpenExport}
+      />
     </XpWindow>
   );
 }

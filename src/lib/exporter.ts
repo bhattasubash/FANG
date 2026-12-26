@@ -8,6 +8,8 @@ import {
   resolveSlotImage,
   type TemplatePalette,
 } from './zine-templates';
+import { getLibraryItem, type LibraryItem } from './element-library';
+import { applyCanvasPrintEffect } from './print-effects';
 import type { ComputedDropPlacement, Drop, EmulsionType, TapeVariant, ZineBookContent, ZineIssue } from '@/types/zine';
 
 const PAPER_BG = '#F4F0E8';
@@ -49,7 +51,10 @@ function drawImageCover(
   x: number,
   y: number,
   w: number,
-  h: number
+  h: number,
+  panXPct = 50,
+  panYPct = 50,
+  zoom = 1
 ): void {
   const imgRatio = img.naturalWidth / img.naturalHeight;
   const boxRatio = w / h;
@@ -59,15 +64,20 @@ function drawImageCover(
   let sh = img.naturalHeight;
   if (imgRatio > boxRatio) {
     sw = img.naturalHeight * boxRatio;
-    sx = (img.naturalWidth - sw) / 2;
   } else {
     sh = img.naturalWidth / boxRatio;
-    sy = (img.naturalHeight - sh) / 2;
   }
+  const safeZoom = Math.max(1, zoom);
+  sw /= safeZoom;
+  sh /= safeZoom;
+  const maxSx = Math.max(0, img.naturalWidth - sw);
+  const maxSy = Math.max(0, img.naturalHeight - sh);
+  sx = maxSx * Math.max(0, Math.min(1, panXPct / 100));
+  sy = maxSy * Math.max(0, Math.min(1, panYPct / 100));
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
-/** Draw an image into a box with full emulsion / duotone / cobalt Riso / B&W Xerox parity. */
+/** Draw an image into a box with full emulsion / duotone / cobalt Riso / B&W Xerox + framing parity. */
 async function drawTintedPhoto(
   ctx: CanvasRenderingContext2D,
   issue: ZineIssue,
@@ -85,6 +95,11 @@ async function drawTintedPhoto(
   const emulsion: EmulsionType = issue.emulsion ?? getTemplate(issue.templateId).defaultEmulsion;
   const pal = getTemplatePalette(issue);
   const effectiveTint = tintColor ?? pal.primary;
+  const framing = issue.zineBook?.slotFraming?.[slotKey];
+  const panX = framing?.x ?? 50;
+  const panY = framing?.y ?? 50;
+  const zoom = framing?.zoom ?? 1;
+  const mask = framing?.mask ?? 'rect';
 
   const mode =
     tintMode !== 'auto'
@@ -97,21 +112,60 @@ async function drawTintedPhoto(
             ? 'bw'
             : 'color';
 
+  let dx = x;
+  let dy = y;
+  let dw = w;
+  let dh = h;
+
   ctx.save();
+  if (mask === 'polaroid') {
+    ctx.fillStyle = '#FAF7F1';
+    ctx.fillRect(x, y, w, h);
+    const pad = Math.round(Math.min(w, h) * 0.04);
+    dx = x + pad;
+    dy = y + pad;
+    dw = w - pad * 2;
+    dh = h - pad * 3.1;
+  }
+
   ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  if (mask === 'circle') {
+    ctx.ellipse(dx + dw / 2, dy + dh / 2, dw / 2, dh / 2, 0, 0, Math.PI * 2);
+  } else if (mask === 'torn') {
+    const rng = createRng(slotKey.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 13));
+    const steps = 14;
+    const jit = Math.min(dw, dh) * 0.024;
+    for (let i = 0; i <= steps; i += 1) {
+      const px = dx + (dw * i) / steps;
+      const py = dy + (i === 0 || i === steps ? 0 : rng() * jit);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    for (let i = 1; i <= steps; i += 1) {
+      ctx.lineTo(dx + dw - rng() * jit, dy + (dh * i) / steps);
+    }
+    for (let i = steps - 1; i >= 0; i -= 1) {
+      ctx.lineTo(dx + (dw * i) / steps, dy + dh - rng() * jit);
+    }
+    for (let i = steps - 1; i > 0; i -= 1) {
+      ctx.lineTo(dx + rng() * jit, dy + (dh * i) / steps);
+    }
+    ctx.closePath();
+  } else {
+    ctx.rect(dx, dy, dw, dh);
+  }
   ctx.clip();
 
   if (!img) {
     ctx.fillStyle = effectiveTint;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(dx, dy, dw, dh);
     ctx.restore();
     return;
   }
 
   if (mode === 'duotone' || mode === 'cobalt') {
     ctx.fillStyle = effectiveTint;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(dx, dy, dw, dh);
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
     ctx.globalAlpha = 0.92;
@@ -119,23 +173,23 @@ async function drawTintedPhoto(
       mode === 'cobalt'
         ? 'grayscale(1) contrast(1.38) brightness(1.06)'
         : 'grayscale(1) contrast(1.18) brightness(1.04)';
-    drawImageCover(ctx, img, x, y, w, h);
+    drawImageCover(ctx, img, dx, dy, dw, dh, panX, panY, zoom);
     ctx.restore();
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     ctx.globalAlpha = mode === 'cobalt' ? 0.24 : 0.14;
     ctx.fillStyle = effectiveTint;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(dx, dy, dw, dh);
     ctx.restore();
   } else if (mode === 'bw') {
     ctx.filter = 'grayscale(1) contrast(1.42) brightness(1.04)';
-    drawImageCover(ctx, img, x, y, w, h);
+    drawImageCover(ctx, img, dx, dy, dw, dh, panX, panY, zoom);
   } else {
     ctx.filter =
       emulsion === 'warm-film'
         ? 'contrast(1.06) saturate(0.92) sepia(0.14) brightness(0.99)'
         : 'contrast(1.03) saturate(0.97) sepia(0.03)';
-    drawImageCover(ctx, img, x, y, w, h);
+    drawImageCover(ctx, img, dx, dy, dw, dh, panX, panY, zoom);
   }
   ctx.restore();
 }
@@ -821,6 +875,369 @@ async function ensureFontsReady(): Promise<void> {
   }
 }
 
+function drawVectorShapeOnCanvas(
+  ctx: CanvasRenderingContext2D,
+  shape: NonNullable<LibraryItem['shape']>,
+  size: number,
+  color: string
+): void {
+  const r = size * 0.44;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  if (shape === 'rect') {
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+  } else if (shape === 'circle') {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (shape === 'triangle') {
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r, r * 0.9);
+    ctx.lineTo(-r, r * 0.9);
+    ctx.closePath();
+    ctx.fill();
+  } else if (shape === 'diamond') {
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r, 0);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r, 0);
+    ctx.closePath();
+    ctx.fill();
+  } else if (shape === 'pentagon' || shape === 'hexagon') {
+    const sides = shape === 'pentagon' ? 5 : 6;
+    ctx.beginPath();
+    for (let i = 0; i < sides; i += 1) {
+      const a = (i * Math.PI * 2) / sides - Math.PI / 2;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else if (shape === 'star' || shape === 'burst') {
+    const spikes = shape === 'star' ? 5 : 12;
+    const inner = shape === 'star' ? r * 0.44 : r * 0.56;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i += 1) {
+      const rad = i % 2 === 0 ? r : inner;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else if (shape === 'heart') {
+    const s = size / 100;
+    ctx.beginPath();
+    ctx.moveTo(0, 38 * s);
+    ctx.bezierCurveTo(-30 * s, 18 * s, -44 * s, -2 * s, -44 * s, -21 * s);
+    ctx.bezierCurveTo(-44 * s, -35 * s, -33 * s, -44 * s, -20 * s, -44 * s);
+    ctx.bezierCurveTo(-11 * s, -44 * s, -4 * s, -39 * s, 0, -32 * s);
+    ctx.bezierCurveTo(4 * s, -39 * s, 11 * s, -44 * s, 20 * s, -44 * s);
+    ctx.bezierCurveTo(33 * s, -44 * s, 44 * s, -35 * s, 44 * s, -21 * s);
+    ctx.bezierCurveTo(44 * s, -2 * s, 30 * s, 18 * s, 0, 38 * s);
+    ctx.fill();
+  } else if (shape === 'asterisk') {
+    ctx.lineWidth = size * 0.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(0, r);
+    ctx.moveTo(-r * 0.85, -r * 0.48);
+    ctx.lineTo(r * 0.85, r * 0.48);
+    ctx.moveTo(r * 0.85, -r * 0.48);
+    ctx.lineTo(-r * 0.85, r * 0.48);
+    ctx.stroke();
+  } else if (shape === 'arrow') {
+    ctx.lineWidth = size * 0.09;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.lineTo(r * 0.9, 0);
+    ctx.moveTo(r * 0.35, -r * 0.5);
+    ctx.lineTo(r * 0.9, 0);
+    ctx.lineTo(r * 0.35, r * 0.5);
+    ctx.stroke();
+  } else if (shape === 'corners') {
+    ctx.lineWidth = size * 0.05;
+    const len = r * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(-r, -r + len); ctx.lineTo(-r, -r); ctx.lineTo(-r + len, -r);
+    ctx.moveTo(r - len, -r); ctx.lineTo(r, -r); ctx.lineTo(r, -r + len);
+    ctx.moveTo(r, r - len); ctx.lineTo(r, r); ctx.lineTo(r - len, r);
+    ctx.moveTo(-r + len, r); ctx.lineTo(-r, r); ctx.lineTo(-r, r - len);
+    ctx.stroke();
+  } else if (shape === 'barcode') {
+    const bars = [4, 2, 6, 3, 2, 5, 4, 2, 3, 6, 2, 4, 3, 5, 2, 4, 2, 5, 3];
+    const unit = (size * 1.9) / 168;
+    const h = size * 0.62;
+    let bx = -size * 0.9;
+    bars.forEach((bw, idx) => {
+      ctx.fillRect(bx, -h * 0.62, bw * unit, h);
+      bx += (bw + (idx % 3 === 0 ? 4 : 3.2)) * unit;
+    });
+    ctx.font = `700 ${Math.max(8, Math.round(size * 0.13))}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText('0426-FANG-01', 0, h * 0.6);
+  } else if (shape === 'postmark') {
+    const pr = size * 0.34;
+    ctx.lineWidth = Math.max(1.8, size * 0.032);
+    ctx.beginPath();
+    ctx.arc(-size * 0.32, 0, pr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = `700 ${Math.max(7, Math.round(size * 0.11))}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ISSUE', -size * 0.32, -size * 0.07);
+    ctx.fillText('2026', -size * 0.32, size * 0.08);
+    [-0.18, 0, 0.18].forEach((yy) => {
+      ctx.beginPath();
+      ctx.moveTo(size * 0.08, size * yy);
+      ctx.quadraticCurveTo(size * 0.32, size * (yy - 0.08), size * 0.56, size * yy);
+      ctx.quadraticCurveTo(size * 0.72, size * (yy + 0.06), size * 0.85, size * yy);
+      ctx.stroke();
+    });
+  } else if (shape === 'crosshair') {
+    ctx.lineWidth = Math.max(2, size * 0.045);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2);
+    ctx.moveTo(0, -r); ctx.lineTo(0, r);
+    ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+    ctx.stroke();
+  } else if (shape === 'cmyk') {
+    const cr = size * 0.22;
+    const cols = ['#00A8E8', '#E6007E', '#FFD400', '#1A1A1A'];
+    cols.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc((i - 1.5) * cr * 1.35, 0, cr, 0, Math.PI * 2);
+      ctx.fill();
+      if (i === 3) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+  } else if (shape === 'sparkle') {
+    ctx.beginPath();
+    ctx.moveTo(0, -r); ctx.lineTo(r * 0.22, -r * 0.22); ctx.lineTo(r, 0);
+    ctx.lineTo(r * 0.22, r * 0.22); ctx.lineTo(0, r); ctx.lineTo(-r * 0.22, r * 0.22);
+    ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.22, -r * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-r * 0.65, -r * 0.6, r * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (shape === 'loop-arrow' || shape === 'scribble-circle') {
+    ctx.lineWidth = Math.max(2.5, size * 0.065);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (shape === 'scribble-circle') {
+      ctx.ellipse(0, 0, size * 0.56, size * 0.36, -0.08, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.moveTo(-size * 0.58, size * 0.28);
+      ctx.bezierCurveTo(-size * 0.12, size * 0.36, size * 0.12, -size * 0.38, -size * 0.08, -size * 0.26);
+      ctx.bezierCurveTo(-size * 0.28, -size * 0.14, size * 0.16, size * 0.22, size * 0.58, -size * 0.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(size * 0.38, -size * 0.18);
+      ctx.lineTo(size * 0.58, -size * 0.1);
+      ctx.lineTo(size * 0.48, size * 0.12);
+      ctx.stroke();
+    }
+  } else if (shape === 'zigzag') {
+    ctx.lineWidth = Math.max(3, size * 0.1);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    const zw = size * 2.4;
+    for (let i = 0; i <= 8; i += 1) {
+      const px = -zw / 2 + (zw / 8) * i;
+      const py = i % 2 === 0 ? size * 0.22 : -size * 0.22;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else if (shape === 'bolt') {
+    ctx.beginPath();
+    ctx.moveTo(r * 0.15, -r);
+    ctx.lineTo(-r * 0.65, r * 0.12);
+    ctx.lineTo(-r * 0.05, r * 0.12);
+    ctx.lineTo(-r * 0.3, r);
+    ctx.lineTo(r * 0.65, -r * 0.18);
+    ctx.lineTo(r * 0.05, -r * 0.18);
+    ctx.closePath();
+    ctx.fill();
+  } else if (shape === 'smile') {
+    ctx.lineWidth = Math.max(2.5, size * 0.065);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-r * 0.3, -r * 0.2, r * 0.09, 0, Math.PI * 2);
+    ctx.arc(r * 0.3, -r * 0.2, r * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, r * 0.05, r * 0.45, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else if (shape === 'scissors') {
+    ctx.lineWidth = Math.max(2, size * 0.055);
+    ctx.beginPath();
+    ctx.arc(-size * 1.1, -size * 0.22, size * 0.18, 0, Math.PI * 2);
+    ctx.arc(-size * 1.1, size * 0.22, size * 0.18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.94, -size * 0.12);
+    ctx.lineTo(-size * 0.42, size * 0.18);
+    ctx.moveTo(-size * 0.94, size * 0.12);
+    ctx.lineTo(-size * 0.42, -size * 0.18);
+    ctx.stroke();
+    ctx.setLineDash([size * 0.14, size * 0.12]);
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.3, 0);
+    ctx.lineTo(size * 1.25, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+/** Composite user drawings, stickers/tapes/stamps/shapes, and print effect onto a canvas rect. */
+async function drawSectionOverlaysAndEffects(
+  ctx: CanvasRenderingContext2D,
+  issue: ZineIssue,
+  sectionKey: string,
+  ox: number,
+  oy: number,
+  w: number,
+  h: number
+): Promise<void> {
+  const pal = getTemplatePalette(issue);
+
+  if (issue.printEffect && issue.printEffect !== 'none') {
+    applyCanvasPrintEffect(ctx, w, h, issue.printEffect, pal.accent, ox, oy);
+  }
+
+  const drawUrl = issue.drawings?.[sectionKey];
+  if (drawUrl) {
+    const drawImg = await tryLoadImage(drawUrl);
+    if (drawImg) {
+      ctx.drawImage(drawImg, ox, oy, w, h);
+    }
+  }
+
+  const items = (issue.overlays ?? [])
+    .filter((o) => o.section === sectionKey)
+    .sort((a, b) => a.zIndex - b.zIndex);
+
+  for (const el of items) {
+    const item = getLibraryItem(el.itemId);
+    if (!item) continue;
+    const cx = ox + (el.xPct / 100) * w;
+    const cy = oy + (el.yPct / 100) * h;
+    const drawW = (el.widthPct / 100) * w;
+    const drawH = drawW / item.aspectRatio;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((el.rotation * Math.PI) / 180);
+    ctx.globalAlpha = el.opacity;
+
+    if (item.src) {
+      const img = await tryLoadImage(item.src);
+      if (img) {
+        if (item.blendMode === 'multiply') ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      }
+    } else if (item.kind === 'stamp') {
+      const ink = el.color ?? item.defaultColor ?? '#D93829';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.max(2, drawW * 0.025);
+      ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${Math.round(drawH * 0.42)}px "Anton", Impact, sans-serif`;
+      ctx.fillText(item.stampText ?? '', 0, item.stampSub ? -drawH * 0.08 : 0);
+      if (item.stampSub) {
+        ctx.font = `700 ${Math.round(drawH * 0.16)}px "JetBrains Mono", monospace`;
+        ctx.fillText(item.stampSub, 0, drawH * 0.24);
+      }
+    } else if (item.shape) {
+      drawVectorShapeOnCanvas(ctx, item.shape, Math.min(drawW, drawH), el.color ?? item.defaultColor ?? '#1A1A1A');
+    }
+    ctx.restore();
+  }
+}
+
+/** Render a single zine page (0=cover, 1..6=inner, 7=back) with full split-spread overlay/drawing/effect parity. */
+export async function renderIssuePageToCanvas(
+  issue: ZineIssue,
+  pageIndex: number,
+  w = 1080,
+  h = 1350
+): Promise<HTMLCanvasElement> {
+  await ensureFontsReady();
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+
+  const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
+  if (isClassic) {
+    await renderClassicSpread(ctx, issue, w, h);
+    await drawSectionOverlaysAndEffects(ctx, issue, 'classic', 0, 0, w, h);
+    return canvas;
+  }
+
+  await renderSingleTemplatePage(ctx, issue, pageIndex, 0, 0, w, h);
+
+  if (pageIndex === 0) {
+    await drawSectionOverlaysAndEffects(ctx, issue, 'cover', 0, 0, w, h);
+  } else if (pageIndex === 7) {
+    await drawSectionOverlaysAndEffects(ctx, issue, 'back', 0, 0, w, h);
+  } else {
+    // Inner page belongs to a double spread: slice exact left/right half of spread drawing & overlays!
+    if (issue.printEffect && issue.printEffect !== 'none') {
+      applyCanvasPrintEffect(ctx, w, h, issue.printEffect, getTemplatePalette(issue).accent);
+    }
+    const sectionKey = pageIndex <= 2 ? 'spread-1' : pageIndex <= 4 ? 'spread-2' : 'spread-3';
+    const isRightHalf = pageIndex % 2 === 0;
+    const hasDrawing = Boolean(issue.drawings?.[sectionKey]);
+    const hasOverlays = (issue.overlays ?? []).some((o) => o.section === sectionKey);
+    if (hasDrawing || hasOverlays) {
+      const spreadLayer = document.createElement('canvas');
+      spreadLayer.width = w * 2;
+      spreadLayer.height = h;
+      const sctx = spreadLayer.getContext('2d');
+      if (sctx) {
+        await drawSectionOverlaysAndEffects(
+          sctx,
+          { ...issue, printEffect: 'none' },
+          sectionKey,
+          0,
+          0,
+          w * 2,
+          h
+        );
+        ctx.drawImage(spreadLayer, isRightHalf ? w : 0, 0, w, h, 0, 0, w, h);
+      }
+    }
+  }
+
+  return canvas;
+}
+
 /** 4:5 Instagram Carousel Pages ZIP (Cover + Pages 01..06 + Back Cover) */
 export async function exportCarouselZip(issue: ZineIssue, onProgress?: (pct: number) => void): Promise<void> {
   await ensureFontsReady();
@@ -829,12 +1246,7 @@ export async function exportCarouselZip(issue: ZineIssue, onProgress?: (pct: num
   const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
 
   if (isClassic) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1350;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas unavailable');
-    await renderClassicSpread(ctx, issue, 1080, 1350);
+    const canvas = await renderIssuePageToCanvas(issue, 0, 1080, 1350);
     zip.file(`${folderName}/00-spread.png`, await canvasToPngBlob(canvas));
     onProgress?.(90);
   } else {
@@ -849,12 +1261,7 @@ export async function exportCarouselZip(issue: ZineIssue, onProgress?: (pct: num
       '07-back-cover',
     ];
     for (let i = 0; i < names.length; i += 1) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas unavailable');
-      await renderSingleTemplatePage(ctx, issue, i, 0, 0, 1080, 1350);
+      const canvas = await renderIssuePageToCanvas(issue, i, 1080, 1350);
       zip.file(`${folderName}/${names[i]}.png`, await canvasToPngBlob(canvas));
       onProgress?.(Math.round(((i + 1) / names.length) * 88));
     }
@@ -870,12 +1277,12 @@ export async function exportDoubleSpreadsZip(issue: ZineIssue, onProgress?: (pct
   await ensureFontsReady();
   const zip = new JSZip();
   const folderName = `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-spreads`;
-  const steps: { name: string; pages: number[] }[] = [
-    { name: '00-cover', pages: [0] },
-    { name: '01-spread-01-02', pages: [1, 2] },
-    { name: '02-spread-03-04', pages: [3, 4] },
-    { name: '03-spread-05-06', pages: [5, 6] },
-    { name: '04-back-cover', pages: [7] },
+  const steps: { name: string; pages: number[]; section: string }[] = [
+    { name: '00-cover', pages: [0], section: 'cover' },
+    { name: '01-spread-01-02', pages: [1, 2], section: 'spread-1' },
+    { name: '02-spread-03-04', pages: [3, 4], section: 'spread-2' },
+    { name: '03-spread-05-06', pages: [5, 6], section: 'spread-3' },
+    { name: '04-back-cover', pages: [7], section: 'back' },
   ];
 
   for (let i = 0; i < steps.length; i += 1) {
@@ -901,6 +1308,8 @@ export async function exportDoubleSpreadsZip(issue: ZineIssue, onProgress?: (pct
       await renderSingleTemplatePage(ctx, issue, step.pages[0], 0, 0, 1080, 1350);
     }
 
+    await drawSectionOverlaysAndEffects(ctx, issue, step.section, 0, 0, canvas.width, canvas.height);
+
     zip.file(`${folderName}/${step.name}.png`, await canvasToPngBlob(canvas));
     onProgress?.(Math.round(((i + 1) / steps.length) * 88));
   }
@@ -923,6 +1332,7 @@ export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: numbe
   const isClassic = (issue.templateId ?? 'monster-crimson') === 'classic-collage';
   if (isClassic) {
     await renderClassicSpread(ctx, issue, 1080, 1920);
+    await drawSectionOverlaysAndEffects(ctx, issue, 'classic', 0, 0, 1080, 1920);
   } else {
     const pal = getTemplatePalette(issue);
     ctx.fillStyle = pal.paper;
@@ -937,6 +1347,7 @@ export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: numbe
     ctx.fillRect(90, 260, 900, 1125);
     ctx.restore();
     await renderSingleTemplatePage(ctx, issue, 0, 90, 260, 900, 1125);
+    await drawSectionOverlaysAndEffects(ctx, issue, 'cover', 90, 260, 900, 1125);
 
     ctx.fillStyle = pal.ink;
     ctx.font = `500 24px "JetBrains Mono", monospace`;
