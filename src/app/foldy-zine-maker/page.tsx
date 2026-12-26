@@ -1,0 +1,128 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import SeoPageShell from '@/components/SeoPageShell';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildHowToJsonLd,
+  FOLDY_FAQS,
+  SITE_URL,
+} from '@/lib/seo';
+
+export const metadata: Metadata = {
+  title: 'Free 8-Page A4 Foldy Zine Maker & Folding Guide',
+  description:
+    'Make a printable 8-page one-sheet folded zine on A4 paper right in your browser. Auto-rotation, no login, no uploads—plus step-by-step cut and fold instructions.',
+  alternates: { canonical: '/foldy-zine-maker' },
+  openGraph: {
+    title: 'Free 8-Page A4 Foldy Zine Maker & Folding Guide | FANG XP',
+    description:
+      'Turn 3 to 8 photos into a print-ready A4 8-page foldy zine with automatic page rotation, plus shareable 4:5 IG carousels from the same issue.',
+    url: `${SITE_URL}/foldy-zine-maker`,
+  },
+};
+
+const FOLD_STEPS = [
+  {
+    name: 'Build your issue in FANG XP',
+    text: 'Drop 3 to 8 photos, pick a template and caption lines, and hit Shuffle until every spread feels right.',
+  },
+  {
+    name: 'Export the 8-Page Foldy Sheet (A4)',
+    text: 'Click Export, select "8-Page Foldy Sheet (A4 print, cut & fold zine)", and download the pre-imposed print sheet PNG. Page rotations are already handled automatically.',
+  },
+  {
+    name: 'Print landscape at 100% scale',
+    text: 'Print the sheet on a single piece of standard A4 paper (210 × 297 mm) in landscape orientation at 100% / actual size.',
+  },
+  {
+    name: 'Fold into 8 equal panels',
+    text: 'Fold the sheet in half lengthwise (hot-dog style), unfold, fold in half crosswise (hamburger style), then fold each outer edge inward to the center crease to form 8 panels.',
+  },
+  {
+    name: 'Make one cut down the middle crease',
+    text: 'Keep the paper folded in half crosswise and cut ONLY along the center spine between the two middle panels—never all the way to the outer edges.',
+  },
+  {
+    name: 'Pop into a diamond and press flat',
+    text: 'Unfold once, fold lengthwise so the slit pops open into a diamond shape, push the ends toward each other so all 8 pages meet, and crease firmly with the front cover facing out.',
+  },
+];
+
+export default function FoldyZineMakerPage() {
+  const breadcrumbs = buildBreadcrumbJsonLd([
+    { name: 'FANG XP', path: '/' },
+    { name: 'A4 Foldy Zine Maker', path: '/foldy-zine-maker' },
+  ]);
+  const howTo = buildHowToJsonLd({
+    name: 'How to make and fold an 8-page A4 zine from one sheet of paper',
+    description:
+      'Generate a printable 8-page folded mini-zine on A4 paper in FANG XP and fold it using a single cut.',
+    totalTime: 'PT5M',
+    steps: FOLD_STEPS,
+  });
+  const faqSchema = buildFaqJsonLd(FOLDY_FAQS);
+
+  return (
+    <SeoPageShell
+      currentPath="/foldy-zine-maker"
+      windowTitle="C:\FANG\Guides\A4-8-Page-Foldy-Zine"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbs, howTo, faqSchema]) }}
+      />
+
+      <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">
+        Make and fold an 8-page A4 zine from one sheet of paper.
+      </h1>
+      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
+        No InDesign, no manual upside-down math, and no sign-up. FANG XP auto-arranges and rotates
+        your pages onto a single A4 print sheet—and lets you export the exact same issue as a 4:5
+        Instagram Carousel ZIP or 9:16 Story card.
+      </p>
+
+      <section className="mt-8 border-t-2 border-[#111111] pt-6">
+        <h2 className="font-serif text-3xl">Step-by-step A4 cut &amp; fold guide</h2>
+        <ol className="mt-4 grid gap-4 sm:grid-cols-2">
+          {FOLD_STEPS.map((step, i) => (
+            <li key={step.name} className="border-2 border-[#111111] bg-[#f9f7f2] p-4">
+              <div className="font-mono text-xs font-bold text-[#ff4d00]">
+                STEP {String(i + 1).padStart(2, '0')}
+              </div>
+              <h3 className="mt-1 font-serif text-xl">{step.name}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#333]">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-10 border-t-2 border-[#111111] pt-8">
+        <h2 className="font-serif text-3xl">FAQ</h2>
+        <div className="mt-4 space-y-5">
+          {FOLDY_FAQS.map((item) => (
+            <div key={item.q} className="border-l-4 border-[#ff4d00] pl-4">
+              <h3 className="font-mono text-sm font-bold text-[#111111]">{item.q}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#333]">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-10 flex flex-wrap gap-3 border-t-2 border-[#111111] pt-6">
+        <Link
+          href="/"
+          className="inline-block border-2 border-[#111111] bg-[#111111] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#ff4d00]"
+        >
+          Print your A4 foldy zine →
+        </Link>
+        <Link
+          href="/compare"
+          className="inline-block border-2 border-[#111111] bg-white px-5 py-2.5 font-mono text-xs font-bold text-[#111111] hover:bg-[#f4f0e8]"
+        >
+          Compare vs Dirty Little Zine &amp; Zineroo
+        </Link>
+      </div>
+    </SeoPageShell>
+  );
+}
