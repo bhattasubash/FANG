@@ -1,14 +1,14 @@
 import { ZINE_TEMPLATES } from '@/lib/zine-templates';
 
-const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://fangxp.com';
+const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://zinefang.vercel.app';
 
 export const SITE_URL = rawUrl.replace(/\/+$/, '');
 export const SITE_NAME = 'FANG XP';
 export const SITE_TITLE = 'FANG XP — Free Digital Zine & Photo Dump Maker (No Login)';
 export const SITE_DESCRIPTION =
-  'Free browser-based digital zine maker. Drop 3 to 8 photos, pick a template, hit shuffle, and export 4:5 IG carousels, 9:16 stories, or A4 foldy zines.';
+  'Free browser-based digital zine maker. Drop 3 to 8 photos, pick a template, hit shuffle, and export 4:5 IG carousels, 9:16 stories, or A4 & US Letter foldy zines.';
 export const CANONICAL_DEFINITION =
-  'FANG XP is a free, browser-based digital zine maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 8-page foldy zines with no login or cloud uploads.';
+  'FANG XP is a free, browser-based digital zine maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 or US Letter 8-page foldy zines with no login or cloud uploads.';
 
 export const SEO_FEATURE_LIST = [
   'Drop 3 to 8 photos (JPG, PNG, or WebP) directly from your camera roll',
@@ -17,7 +17,7 @@ export const SEO_FEATURE_LIST = [
   '4:5 Instagram Carousel export (cover, numbered pages, back cover as PNG ZIP)',
   'Double Spreads ZIP export for flipbook readers such as Flipsnack',
   '9:16 vertical Story card PNG export for Instagram Stories and WhatsApp',
-  'Printable A4 8-page foldy mini-zine sheet export (one-sheet print, cut, and fold)',
+  'Printable A4 and US Letter 8-page foldy mini-zine sheet export (one-sheet print, cut, and fold)',
   '100% local-first in the browser using IndexedDB — no account, no watermark paywall, and no cloud uploads',
 ];
 
@@ -32,7 +32,7 @@ export const CORE_FAQS = [
   },
   {
     q: 'What formats can I export from FANG XP?',
-    a: 'You can export four formats: a 4:5 Carousel ZIP for Instagram posts, paired Double Spreads ZIP (ready for flipbook tools like Flipsnack), a 9:16 Story card PNG for Instagram and WhatsApp, and a printable A4 8-page foldy sheet you can cut and fold by hand.',
+    a: 'You can export four formats: a 4:5 Carousel ZIP for Instagram posts, paired Double Spreads ZIP (ready for flipbook tools like Flipsnack), a 9:16 Story card PNG for Instagram and WhatsApp, and a printable A4 or US Letter 8-page foldy sheet you can cut and fold by hand.',
   },
   {
     q: 'How many photos do I need to make a zine?',
@@ -40,14 +40,14 @@ export const CORE_FAQS = [
   },
   {
     q: 'How is FANG XP different from Dirty Little Zine or Zineroo?',
-    a: 'Dirty Little Zine and Zineroo focus primarily on single-sheet printable folded zines. FANG XP exports an A4 8-page foldy sheet too, and adds Instagram-native 4:5 carousels, 9:16 stories, double spreads, 7 opinionated editorial templates, and a one-tap Shuffle engine for camera-roll photo dumps.',
+    a: 'Dirty Little Zine and Zineroo focus primarily on single-sheet printable folded zines. FANG XP exports A4 and US Letter 8-page foldy sheets too, and adds Instagram-native 4:5 carousels, 9:16 stories, double spreads, 7 opinionated editorial templates, and a one-tap Shuffle engine for camera-roll photo dumps.',
   },
 ];
 
 export const FOLDY_FAQS = [
   {
-    q: 'What paper size does the FANG XP foldy zine sheet use?',
-    a: 'FANG XP exports a print-ready A4 8-page foldy layout designed for standard A4 paper (210 × 297 mm), which is standard across India, Europe, and most of the world.',
+    q: 'What paper sizes does the FANG XP foldy zine sheet use?',
+    a: 'FANG XP exports print-ready 8-page foldy layouts for both standard A4 paper (210 × 297 mm) and US Letter paper (8.5 × 11 in) in landscape orientation.',
   },
   {
     q: 'How do I fold an 8-page one-sheet zine?',
@@ -59,7 +59,7 @@ export const FOLDY_FAQS = [
   },
   {
     q: 'Can I make both a printable zine and an Instagram carousel from the same issue?',
-    a: 'Yes. Because your issue lives in your browser on Your Shelf, you can export the same photo roll as an A4 8-page foldy print sheet and also download it as a 4:5 Instagram Carousel ZIP or 9:16 Story PNG.',
+    a: 'Yes. Because your issue lives in your browser on Your Shelf, you can export the same photo roll as an A4 or US Letter 8-page foldy print sheet and also download it as a 4:5 Instagram Carousel ZIP or 9:16 Story PNG.',
   },
 ];
 
@@ -103,7 +103,7 @@ export const COMPETITOR_ROWS = [
     focus: 'Photo-roll digital zine & social dump press',
     pricing: 'Free (no login)',
     socialExport: '4:5 Carousel ZIP & 9:16 Story PNG',
-    printExport: 'A4 8-page foldy sheet',
+    printExport: 'A4 & US Letter 8-page foldy sheet',
     autoLayout: 'Yes (7 templates + Shuffle)',
     privacy: '100% local-first (IndexedDB)',
     bestFor: 'Turning 3–8 camera-roll photos into IG dumps & printable zines in <60s',

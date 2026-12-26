@@ -10,14 +10,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free 8-Page A4 Foldy Zine Maker & Folding Guide',
+  title: 'Free 8-Page A4 & US Letter Foldy Zine Maker & Folding Guide',
   description:
-    'Make a printable 8-page one-sheet folded zine on A4 paper right in your browser. Auto-rotation, no login, no uploads—plus step-by-step cut and fold instructions.',
+    'Make a printable 8-page one-sheet folded zine on A4 or US Letter paper right in your browser. Auto-rotation, no login, no uploads—plus cut and fold steps.',
   alternates: { canonical: '/foldy-zine-maker' },
   openGraph: {
-    title: 'Free 8-Page A4 Foldy Zine Maker & Folding Guide | FANG XP',
+    title: 'Free 8-Page A4 & US Letter Foldy Zine Maker & Folding Guide | FANG XP',
     description:
-      'Turn 3 to 8 photos into a print-ready A4 8-page foldy zine with automatic page rotation, plus shareable 4:5 IG carousels from the same issue.',
+      'Turn 3 to 8 photos into a print-ready A4 or US Letter 8-page foldy zine with automatic page rotation, plus shareable 4:5 IG carousels from the same issue.',
     url: `${SITE_URL}/foldy-zine-maker`,
   },
 };
@@ -28,12 +28,12 @@ const FOLD_STEPS = [
     text: 'Drop 3 to 8 photos, pick a template and caption lines, and hit Shuffle until every spread feels right.',
   },
   {
-    name: 'Export the 8-Page Foldy Sheet (A4)',
-    text: 'Click Export, select "8-Page Foldy Sheet (A4 print, cut & fold zine)", and download the pre-imposed print sheet PNG. Page rotations are already handled automatically.',
+    name: 'Export the 8-Page Foldy Sheet (A4 or US Letter)',
+    text: 'Click Export, select "8-Page Foldy Sheet", choose A4 (210 × 297 mm) or US Letter (8.5 × 11 in), and download the pre-imposed print sheet PNG. Page rotations are handled automatically.',
   },
   {
     name: 'Print landscape at 100% scale',
-    text: 'Print the sheet on a single piece of standard A4 paper (210 × 297 mm) in landscape orientation at 100% / actual size.',
+    text: 'Print the sheet on a single piece of A4 (210 × 297 mm) or US Letter (8.5 × 11 in) paper in landscape orientation at 100% / actual size.',
   },
   {
     name: 'Fold into 8 equal panels',
@@ -52,12 +52,12 @@ const FOLD_STEPS = [
 export default function FoldyZineMakerPage() {
   const breadcrumbs = buildBreadcrumbJsonLd([
     { name: 'FANG XP', path: '/' },
-    { name: 'A4 Foldy Zine Maker', path: '/foldy-zine-maker' },
+    { name: 'Foldy Zine Maker', path: '/foldy-zine-maker' },
   ]);
   const howTo = buildHowToJsonLd({
-    name: 'How to make and fold an 8-page A4 zine from one sheet of paper',
+    name: 'How to make and fold an 8-page A4 or US Letter zine from one sheet of paper',
     description:
-      'Generate a printable 8-page folded mini-zine on A4 paper in FANG XP and fold it using a single cut.',
+      'Generate a printable 8-page folded mini-zine on A4 or US Letter paper in FANG XP and fold it using a single cut.',
     totalTime: 'PT5M',
     steps: FOLD_STEPS,
   });
@@ -66,7 +66,7 @@ export default function FoldyZineMakerPage() {
   return (
     <SeoPageShell
       currentPath="/foldy-zine-maker"
-      windowTitle="C:\FANG\Guides\A4-8-Page-Foldy-Zine"
+      windowTitle="C:\FANG\Guides\8-Page-Foldy-Zine"
     >
       <script
         type="application/ld+json"
@@ -74,16 +74,16 @@ export default function FoldyZineMakerPage() {
       />
 
       <h1 className="font-serif text-4xl leading-[1.02] sm:text-5xl">
-        Make and fold an 8-page A4 zine from one sheet of paper.
+        Make and fold an 8-page zine from one A4 or US Letter sheet.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
         No InDesign, no manual upside-down math, and no sign-up. FANG XP auto-arranges and rotates
-        your pages onto a single A4 print sheet—and lets you export the exact same issue as a 4:5
-        Instagram Carousel ZIP or 9:16 Story card.
+        your pages onto a single A4 or US Letter print sheet—and lets you export the exact same
+        issue as a 4:5 Instagram Carousel ZIP or 9:16 Story card.
       </p>
 
       <section className="mt-8 border-t-2 border-[#111111] pt-6">
-        <h2 className="font-serif text-3xl">Step-by-step A4 cut &amp; fold guide</h2>
+        <h2 className="font-serif text-3xl">Step-by-step cut &amp; fold guide</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-2">
           {FOLD_STEPS.map((step, i) => (
             <li key={step.name} className="border-2 border-[#111111] bg-[#f9f7f2] p-4">

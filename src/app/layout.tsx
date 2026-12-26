@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { Anton, DM_Sans, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import {
   buildHomeJsonLd,
@@ -54,6 +55,7 @@ export const metadata: Metadata = {
     '4:5 Instagram carousel generator',
     '8-page foldy zine maker',
     'A4 printable mini zine',
+    'US Letter printable mini zine',
     'scrapbook dump maker',
     'browser zine editor',
     'editorial photo collage',
@@ -63,6 +65,11 @@ export const metadata: Metadata = {
   publisher: 'FANG XP',
   alternates: {
     canonical: '/',
+  },
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+      'LIkkuSKUCJgnR2kpZhZYUcdgCLtj1kYo3ITz0VUYk2s',
   },
   robots: {
     index: true,
@@ -87,7 +94,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'FANG XP — Free digital zine maker for 4:5 Instagram carousels, 9:16 stories, and A4 8-page foldy zines.',
+        alt: 'FANG XP — Free digital zine maker for 4:5 Instagram carousels, 9:16 stories, and A4 or US Letter 8-page foldy zines.',
       },
     ],
   },
@@ -131,6 +138,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <Analytics />
       </body>
     </html>
   );

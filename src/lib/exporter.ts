@@ -10,7 +10,15 @@ import {
 } from './zine-templates';
 import { getLibraryItem, type LibraryItem } from './element-library';
 import { applyCanvasPrintEffect } from './print-effects';
-import type { ComputedDropPlacement, Drop, EmulsionType, TapeVariant, ZineBookContent, ZineIssue } from '@/types/zine';
+import type {
+  ComputedDropPlacement,
+  Drop,
+  EmulsionType,
+  FoldyPaperSize,
+  TapeVariant,
+  ZineBookContent,
+  ZineIssue,
+} from '@/types/zine';
 
 const PAPER_BG = '#F4F0E8';
 const STOCK_LIGHT = '#FAF7F1';
@@ -1367,17 +1375,43 @@ export async function exportStoryCard(issue: ZineIssue, onProgress?: (pct: numbe
   );
 }
 
+export const FOLDY_PAPER_SIZES: Record<
+  FoldyPaperSize,
+  { width: number; height: number; label: string; dims: string; slug: string }
+> = {
+  a4: {
+    width: 2480,
+    height: 1754,
+    label: 'A4',
+    dims: '210 × 297 mm',
+    slug: 'a4',
+  },
+  letter: {
+    width: 2464,
+    height: 1904,
+    label: 'US Letter',
+    dims: '8.5 × 11 in',
+    slug: 'us-letter',
+  },
+};
+
 /**
- * Printable A4 Landscape 8-Page One-Sheet Foldy Mini-Zine (2480×1754 PNG)
+ * Printable Landscape 8-Page One-Sheet Foldy Mini-Zine PNG
+ * Supports A4 (2480×1754, 297×210 mm) and US Letter (2464×1904, 11×8.5 in).
  * Standard zine imposition:
  *   Top row (rotated 180°):   04 | 03 | 02 | 01
  *   Bottom row (upright):     05 | 06 | Back(7) | Cover(0)
  * Print 1 page, fold in half & quarters, slit the center fold → instant pocket zine!
  */
-export async function exportFoldySheetPng(issue: ZineIssue, onProgress?: (pct: number) => void): Promise<void> {
+export async function exportFoldySheetPng(
+  issue: ZineIssue,
+  onProgress?: (pct: number) => void,
+  paperSize: FoldyPaperSize = 'a4'
+): Promise<void> {
   await ensureFontsReady();
-  const W = 2480;
-  const H = 1754;
+  const paper = FOLDY_PAPER_SIZES[paperSize] ?? FOLDY_PAPER_SIZES.a4;
+  const W = paper.width;
+  const H = paper.height;
   const cellW = W / 4;
   const cellH = H / 2;
 
@@ -1450,6 +1484,6 @@ export async function exportFoldySheetPng(issue: ZineIssue, onProgress?: (pct: n
   onProgress?.(100);
   triggerDownload(
     await canvasToPngBlob(canvas),
-    `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-printable-8page-sheet.png`
+    `fang-issue-${String(issue.issueNumber).padStart(2, '0')}-printable-8page-${paper.slug}.png`
   );
 }

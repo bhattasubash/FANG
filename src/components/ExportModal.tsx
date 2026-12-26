@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { track } from '@vercel/analytics';
 import { motion } from 'framer-motion';
 import { COPY, formatIssueStamp } from '@/lib/constants';
 import {
@@ -8,10 +9,11 @@ import {
   exportDoubleSpreadsZip,
   exportFoldySheetPng,
   exportStoryCard,
+  FOLDY_PAPER_SIZES,
 } from '@/lib/exporter';
 import { playStampThud, playXpClick } from '@/lib/foley';
 import { getTemplate } from '@/lib/zine-templates';
-import type { ExportFormat, ZineIssue } from '@/types/zine';
+import type { ExportFormat, FoldyPaperSize, ZineIssue } from '@/types/zine';
 import { PrintedStamp } from './PrintIcons';
 import ZinePageRenderer from './ZinePageRenderer';
 import { IconPrinter } from './XpIcons';
@@ -52,7 +54,7 @@ const FORMAT_OPTIONS: {
     id: 'foldy',
     group: 'printing',
     title: '8-Page Foldy Sheet',
-    sub: 'A4 print, cut & fold zine',
+    sub: 'A4 or US Letter print & fold',
     cta: 'Download Print Sheet',
     icon: '/assets/xp-icons/print-file.png',
   },
@@ -75,6 +77,7 @@ export default function ExportModal({
 }: ExportModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [format, setFormat] = useState<ExportFormat>('carousel');
+  const [paperSize, setPaperSize] = useState<FoldyPaperSize>('a4');
   const [isPrinting, setIsPrinting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [didPrint, setDidPrint] = useState(false);
@@ -123,10 +126,11 @@ export default function ExportModal({
       } else if (format === 'spreads') {
         await exportDoubleSpreadsZip(issue, setProgress);
       } else if (format === 'foldy') {
-        await exportFoldySheetPng(issue, setProgress);
+        await exportFoldySheetPng(issue, setProgress, paperSize);
       } else {
         await exportStoryCard(issue, setProgress);
       }
+      track('export_completed', format === 'foldy' ? { format, paperSize } : { format });
       playStampThud();
       setDidPrint(true);
     } catch (err) {
@@ -241,7 +245,11 @@ export default function ExportModal({
                 <span className="font-mono text-[8px] text-[#666]">{stampText}</span>
               </div>
             ) : format === 'foldy' ? (
-              <div className="relative grid w-full max-w-[384px] grid-cols-4 border border-[#1a1a1a] bg-white shadow-md">
+              <div
+                className={`relative grid w-full max-w-[384px] grid-cols-4 grid-rows-2 border border-[#1a1a1a] bg-white shadow-md ${
+                  paperSize === 'letter' ? 'aspect-[11/8.5]' : 'aspect-[297/210]'
+                }`}
+              >
                 {[
                   { s: 'spread-2' as const, side: 'right' as const }, // 04
                   { s: 'spread-2' as const, side: 'left' as const },  // 03
@@ -250,11 +258,11 @@ export default function ExportModal({
                 ].map((item, idx) => (
                   <div
                     key={`top-${idx}`}
-                    className="relative aspect-[4/5] rotate-180 overflow-hidden border border-black/10"
+                    className="relative h-full w-full rotate-180 overflow-hidden border border-black/10"
                   >
                     <div
                       className="pointer-events-none origin-top-left"
-                      style={{ width: 240, height: 300, transform: 'scale(0.4)' }}
+                      style={{ width: 240, height: 300, transform: 'scale(0.42)' }}
                     >
                       <ZinePageRenderer
                         issue={issue}
@@ -273,11 +281,11 @@ export default function ExportModal({
                 ].map((item, idx) => (
                   <div
                     key={`bot-${idx}`}
-                    className="relative aspect-[4/5] overflow-hidden border border-black/10"
+                    className="relative h-full w-full overflow-hidden border border-black/10"
                   >
                     <div
                       className="pointer-events-none origin-top-left"
-                      style={{ width: 240, height: 300, transform: 'scale(0.4)' }}
+                      style={{ width: 240, height: 300, transform: 'scale(0.42)' }}
                     >
                       <ZinePageRenderer
                         issue={issue}
@@ -288,7 +296,7 @@ export default function ExportModal({
                     </div>
                   </div>
                 ))}
-                {/* Fold & Cut guide overlay matching the exported A4 printable PNG */}
+                {/* Fold & Cut guide overlay matching the exported printable PNG */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
                   <div className="absolute inset-y-0 left-1/4 border-l border-dashed border-black/55" />
                   <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-black/55" />
@@ -314,9 +322,43 @@ export default function ExportModal({
             )}
 
             {format === 'foldy' && (
-              <p className="mt-2 font-mono text-[9.5px] font-bold text-[#c22b1d]">
-                A4 Landscape · Print 1 sheet, fold dotted lines, cut center slit
-              </p>
+              <div className="mt-2.5 flex flex-col items-center gap-1.5">
+                <div
+                  role="radiogroup"
+                  aria-label="Paper size"
+                  className="inline-flex border border-[#7f9db9] bg-white"
+                >
+                  {(['a4', 'letter'] as const).map((size) => {
+                    const spec = FOLDY_PAPER_SIZES[size];
+                    const active = paperSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          playXpClick();
+                          setPaperSize(size);
+                          setDidPrint(false);
+                        }}
+                        className={`px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
+                          size === 'letter' ? 'border-l border-[#7f9db9]' : ''
+                        } ${
+                          active
+                            ? 'bg-[#003c74] text-white'
+                            : 'bg-white text-[#1a1a1a] hover:bg-[#dce8fc]'
+                        }`}
+                      >
+                        {spec.label} ({spec.dims})
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="font-mono text-[9.5px] font-bold text-[#c22b1d]">
+                  {FOLDY_PAPER_SIZES[paperSize].label} Landscape · Print 1 sheet at 100%, fold dotted lines, cut center slit
+                </p>
+              </div>
             )}
 
             {didPrint && (

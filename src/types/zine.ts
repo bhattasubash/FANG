@@ -3,6 +3,7 @@ export type TextureType = 'matte' | 'grain' | 'wrinkled';
 export type ChaosLevel = 'grid' | 'scattered' | 'scrapbook';
 export type StudioView = 'spread' | 'slides' | 'pages';
 export type ExportFormat = 'carousel' | 'spreads' | 'story' | 'foldy';
+export type FoldyPaperSize = 'a4' | 'letter';
 export type AppScreen = 'desk' | 'drop' | 'studio';
 
 export type TemplateId =
