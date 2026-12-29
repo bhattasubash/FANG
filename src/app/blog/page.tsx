@@ -1,20 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoPageShell from '@/components/SeoPageShell';
-import { buildBreadcrumbJsonLd, SITE_URL } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Zine Making Blog & Practical Guides',
   description:
     'No-fluff guides on how to make a zine online free, fold an 8-page A4 or US Letter booklet, build 4:5 photo dump carousels, and compare browser zine makers.',
-  alternates: { canonical: '/blog' },
-  openGraph: {
-    title: 'Zine Making Blog & Practical Guides | FANG XP',
-    description:
-      'Step-by-step zine making, folding, printing, photo dump recap, and browser tool comparison guides.',
-    url: `${SITE_URL}/blog`,
-  },
-};
+  path: '/blog',
+  ogDescription:
+    'Step-by-step zine making, folding, printing, photo dump recap, and browser tool comparison guides.',
+});
 
 const POSTS = [
   {

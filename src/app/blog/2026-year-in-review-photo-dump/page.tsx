@@ -6,23 +6,19 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildHowToJsonLd,
-  SITE_URL,
+  buildPageMetadata,
   YEAR_IN_REVIEW_FAQS,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: '2026 Year-in-Review Photo Dump: Layouts, Captions & Print',
   description:
     'Turn 3–8 shots into a 2026 year-in-review photo dump carousel for Instagram, TikTok Photo Mode, or a printable A4/Letter 8-page zine—free with no login.',
-  alternates: { canonical: '/blog/2026-year-in-review-photo-dump' },
-  openGraph: {
-    type: 'article',
-    title: '2026 Year-in-Review Photo Dump: Layouts, Captions & Print | FANG XP',
-    description:
-      'Skip generic recap templates. Pick 3–8 favorite moments, add short captions, tap Shuffle, and export for IG, TikTok, or print.',
-    url: `${SITE_URL}/blog/2026-year-in-review-photo-dump`,
-  },
-};
+  path: '/blog/2026-year-in-review-photo-dump',
+  type: 'article',
+  ogDescription:
+    'Skip generic recap templates. Pick 3–8 favorite moments, add short captions, tap Shuffle, and export for IG, TikTok, or print.',
+});
 
 const STEPS = [
   {

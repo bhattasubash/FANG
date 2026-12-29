@@ -4,23 +4,19 @@ import SeoPageShell from '@/components/SeoPageShell';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
+  buildPageMetadata,
   COMPETITOR_ROWS,
   CORE_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Best Free Zine & Photo Dump Makers Compared (2026)',
   description:
     'Compare FANG XP vs Electric Zine Maker, Canva, Figma, Fanzines.app, ShotEasy, Dirty Little Zine, Zineroo, Zeenster, Dump.cam, The ZineArranger, Heyzine & Flipsnack.',
-  alternates: { canonical: '/compare' },
-  openGraph: {
-    title: 'Best Free Zine & Photo Dump Makers Compared (2026) | FANG XP',
-    description:
-      'Compare 12 browser zine and photo dump makers across A4/US Letter printing, 4:5 Instagram carousels, auto-layout templates, pricing, and privacy.',
-    url: `${SITE_URL}/compare`,
-  },
-};
+  path: '/compare',
+  ogDescription:
+    'Compare 13 browser zine and photo dump makers across A4/US Letter PDF printing, 4:5 Instagram carousels, auto-layout templates, pricing, and privacy.',
+});
 
 export default function ComparePage() {
   const breadcrumbs = buildBreadcrumbJsonLd([

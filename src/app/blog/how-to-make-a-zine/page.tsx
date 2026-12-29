@@ -6,23 +6,19 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildHowToJsonLd,
+  buildPageMetadata,
   HOW_TO_MAKE_ZINE_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'How to Make a Zine Online Free (Print & Digital Guide)',
   description:
     'Learn how to make a zine online free from 3–8 phone photos—no login, no Canva box-dragging. Export an 8-page A4 or US Letter PDF booklet or 4:5 IG carousel.',
-  alternates: { canonical: '/blog/how-to-make-a-zine' },
-  openGraph: {
-    type: 'article',
-    title: 'How to Make a Zine Online Free (Print & Digital Guide) | FANG XP',
-    description:
-      'Step-by-step guide to making a mini zine booklet on paper or as an online zine—covering photos, layout, page order, PDF printing, and IG carousels.',
-    url: `${SITE_URL}/blog/how-to-make-a-zine`,
-  },
-};
+  path: '/blog/how-to-make-a-zine',
+  type: 'article',
+  ogDescription:
+    'Step-by-step guide to making a mini zine booklet on paper or as an online zine—covering photos, layout, page order, PDF printing, and IG carousels.',
+});
 
 const STEPS = [
   {

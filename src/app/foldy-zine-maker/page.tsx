@@ -5,22 +5,18 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildHowToJsonLd,
+  buildPageMetadata,
   FOLDY_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: '8 Page Zine Template PDF — Free A4 & US Letter Foldy Maker',
   description:
     'Free 8 page zine template PDF & online maker for A4 and US Letter. Print zine online with auto-rotation, blank SVG cut-and-fold map, no login or uploads.',
-  alternates: { canonical: '/foldy-zine-maker' },
-  openGraph: {
-    title: '8 Page Zine Template PDF — Free A4 & US Letter Foldy Maker | FANG XP',
-    description:
-      'Turn 3 to 8 photos into a print-ready 8 page zine PDF or PNG on A4 or US Letter paper with automatic page rotation, plus 4:5 IG carousels.',
-    url: `${SITE_URL}/foldy-zine-maker`,
-  },
-};
+  path: '/foldy-zine-maker',
+  ogDescription:
+    'Turn 3 to 8 photos into a print-ready 8 page zine PDF or PNG on A4 or US Letter paper with automatic page rotation, plus 4:5 IG carousels.',
+});
 
 const FOLD_STEPS = [
   {

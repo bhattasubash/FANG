@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { ZINE_TEMPLATES } from '@/lib/zine-templates';
 
 const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://zinefang.vercel.app';
@@ -432,6 +433,48 @@ export function buildArticleJsonLd(opts: {
         '@type': 'ImageObject',
         url: `${SITE_URL}/icon-512.png`,
       },
+    },
+  };
+}
+
+export function buildPageMetadata(opts: {
+  title: string;
+  description: string;
+  path: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  type?: 'website' | 'article';
+}): Metadata {
+  const fullOgTitle = opts.ogTitle ?? `${opts.title} | ${SITE_NAME}`;
+  const ogDescription = opts.ogDescription ?? opts.description;
+  const canonicalUrl = `${SITE_URL}${opts.path}`;
+
+  return {
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical: opts.path },
+    openGraph: {
+      type: opts.type ?? 'website',
+      locale: 'en_US',
+      siteName: SITE_NAME,
+      title: fullOgTitle,
+      description: ogDescription,
+      url: canonicalUrl,
+      images: [
+        {
+          url: '/og-image.jpg',
+          width: 1200,
+          height: 630,
+          type: 'image/jpeg',
+          alt: 'FANG XP — Free online zine & photo dump maker for 4:5 Instagram carousels, 9:16 stories, and A4 or US Letter 8-page PDF zines.',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullOgTitle,
+      description: ogDescription,
+      images: ['/og-image.jpg'],
     },
   };
 }

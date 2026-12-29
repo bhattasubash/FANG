@@ -5,22 +5,18 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildHowToJsonLd,
+  buildPageMetadata,
   PHOTO_DUMP_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Free Photo Dump Collage Maker (IG, TikTok & Print)',
   description:
     'Free online photo dump collage maker with no login or watermarks. Turn 3–8 camera-roll shots into 4:5 IG carousels, TikTok slides, or A4/Letter PDF zines.',
-  alternates: { canonical: '/photo-dump-maker' },
-  openGraph: {
-    title: 'Free Photo Dump Collage Maker (IG, TikTok & Print) | FANG XP',
-    description:
-      'Skip generic grid apps. Drop 3–8 photos, tap Shuffle, and export crisp 4:5 Instagram dumps, TikTok carousels, 9:16 stories, or printable 8-page PDF zines.',
-    url: `${SITE_URL}/photo-dump-maker`,
-  },
-};
+  path: '/photo-dump-maker',
+  ogDescription:
+    'Skip generic grid apps. Drop 3–8 photos, tap Shuffle, and export crisp 4:5 Instagram dumps, TikTok carousels, 9:16 stories, or printable 8-page PDF zines.',
+});
 
 const DUMP_STEPS = [
   {

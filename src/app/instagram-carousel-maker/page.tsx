@@ -5,22 +5,18 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildHowToJsonLd,
+  buildPageMetadata,
   CAROUSEL_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Free Instagram Carousel Maker Online (No Watermark)',
   description:
     'Free online Instagram carousel maker with no watermark and no app install. Drop 3–8 photos, hit Shuffle, export 4:5 carousel ZIPs or 9:16 story collages.',
-  alternates: { canonical: '/instagram-carousel-maker' },
-  openGraph: {
-    title: 'Free Instagram Carousel Maker Online (No Watermark) | FANG XP',
-    description:
-      'Skip manual dragging in Canva. Drop 3–8 photos, hit Shuffle, and export crisp 4:5 carousel slides or a 9:16 story card locally in your browser.',
-    url: `${SITE_URL}/instagram-carousel-maker`,
-  },
-};
+  path: '/instagram-carousel-maker',
+  ogDescription:
+    'Skip manual dragging in Canva. Drop 3–8 photos, hit Shuffle, and export crisp 4:5 carousel slides or a 9:16 story card locally in your browser.',
+});
 
 const STEPS = [
   {

@@ -5,23 +5,20 @@ import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
+  buildPageMetadata,
   ELECTRIC_ALT_FAQS,
-  SITE_URL,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Electric Zine Maker Alternative — Free Online (No Download)',
   description:
     'Looking for an online Electric Zine Maker alternative? FANG XP runs in any phone, Chromebook, or desktop browser—no download, 7 templates, IG carousels & PDF.',
-  alternates: { canonical: '/electric-zine-maker-alternative' },
-  openGraph: {
-    type: 'article',
-    title: 'Electric Zine Maker Alternative — Free Online | FANG XP',
-    description:
-      'Compare Electric Zine Maker (downloadable desktop art toy) vs FANG XP (browser-based photo zine maker with A4/Letter PDF & 4:5 Instagram carousels).',
-    url: `${SITE_URL}/electric-zine-maker-alternative`,
-  },
-};
+  path: '/electric-zine-maker-alternative',
+  type: 'article',
+  ogTitle: 'Electric Zine Maker Alternative — Free Online | FANG XP',
+  ogDescription:
+    'Compare Electric Zine Maker (downloadable desktop art toy) vs FANG XP (browser-based photo zine maker with A4/Letter PDF & 4:5 Instagram carousels).',
+});
 
 export default function ElectricZineMakerAlternativePage() {
   const breadcrumbs = buildBreadcrumbJsonLd([

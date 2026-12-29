@@ -2,20 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoPageShell from '@/components/SeoPageShell';
 import { ZINE_TEMPLATES } from '@/lib/zine-templates';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, SITE_URL } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Free Zine Templates & Photo Dump Layouts (7 Styles)',
   description:
     '7 free zine templates & photo dump templates for 3–8 photos. Build film, travel, collage, or essay zines and export 4:5 IG carousels or A4/Letter PDFs.',
-  alternates: { canonical: '/templates' },
-  openGraph: {
-    title: 'Free Zine Templates & Photo Dump Layouts | FANG XP',
-    description:
-      'Auto-composed zine templates and photo dump templates for 3 to 8 camera-roll photos. Export 4:5 IG carousels, 9:16 stories, or A4 & US Letter PDFs.',
-    url: `${SITE_URL}/templates`,
-  },
-};
+  path: '/templates',
+  ogTitle: 'Free Zine Templates & Photo Dump Layouts | FANG XP',
+  ogDescription:
+    'Auto-composed zine templates and photo dump templates for 3 to 8 camera-roll photos. Export 4:5 IG carousels, 9:16 stories, or A4 & US Letter PDFs.',
+});
 
 const TEMPLATE_USE_CASES: Record<string, string> = {
   'monster-crimson': 'Film photography zine · Night flash · Cinema recap',

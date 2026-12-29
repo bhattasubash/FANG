@@ -4,23 +4,20 @@ import SeoPageShell from '@/components/SeoPageShell';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
+  buildPageMetadata,
   CANONICAL_DEFINITION,
-  SITE_URL,
   ZINE_HISTORY_FAQS,
 } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'What Is a Zine? History, Digital Zines & Local-First Privacy',
   description:
-    'Learn what a zine is—from 1930s sci-fi bulletins and punk fanzines to modern browser-based digital zines—and how FANG XP keeps your photos 100% on your device.',
-  alternates: { canonical: '/what-is-a-zine' },
-  openGraph: {
-    title: 'What Is a Zine? | FANG XP',
-    description:
-      'Self-published booklets made outside commercial rules—now built straight from your camera roll in under 60 seconds with no login.',
-    url: `${SITE_URL}/what-is-a-zine`,
-  },
-};
+    'Learn what a zine is—from 1930s sci-fi bulletins and punk fanzines to browser-based online zines—and how FANG XP keeps your photos 100% on your device.',
+  path: '/what-is-a-zine',
+  ogTitle: 'What Is a Zine? | FANG XP',
+  ogDescription:
+    'Self-published booklets made outside commercial rules—now built straight from your camera roll in under 60 seconds with no login.',
+});
 
 export default function WhatIsAZinePage() {
   const breadcrumbs = buildBreadcrumbJsonLd([
@@ -63,8 +60,18 @@ export default function WhatIsAZinePage() {
           <li>Pick one of 7 editorial templates and hit Shuffle until the spread hits.</li>
           <li>Swap Style (Paper Archive, Cut &amp; Tape, Minimal Print).</li>
           <li>Swap Texture (Matte, Grain, Wrinkled) and Chaos (Neat, Scattered, Scrapbook).</li>
-          <li>Export 4:5 Carousel ZIPs, Double Spreads ZIPs, 9:16 Story PNGs, or A4 foldy sheets.</li>
+          <li>
+            Export 4:5 Carousel ZIPs, Double Spreads ZIPs, 9:16 Story PNGs, or A4 &amp; US Letter
+            foldy sheets (PDF &amp; PNG).
+          </li>
         </ul>
+        <p>
+          Ready to build your first issue? Follow our step-by-step guide on{' '}
+          <Link href="/blog/how-to-make-a-zine" className="underline hover:text-[#ff4d00]">
+            how to make a zine online free
+          </Link>
+          .
+        </p>
 
         <h2 className="pt-4 font-serif text-3xl text-[#111111]">Local-first privacy</h2>
         <p>
