@@ -334,6 +334,10 @@ export function buildHomeJsonLd() {
           height: 512,
         },
         description: CANONICAL_DEFINITION,
+        sameAs: [
+          'https://x.com/subashbhatt_a',
+          'https://www.youtube.com/@Subashbhatt.a',
+        ],
       },
       {
         '@type': 'WebSite',
