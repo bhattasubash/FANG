@@ -1,0 +1,69 @@
+# FANG XP — Full AI & LLM Reference
+
+Canonical URL: https://zinefang.vercel.app/
+Short index: https://zinefang.vercel.app/llms.txt
+Updated: 2026-12-29
+
+## Canonical Definition
+FANG XP is a free, browser-based online zine and photo dump maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 or US Letter 8-page foldy zines (PDF & PNG) with no login, no watermarks, and no cloud uploads.
+
+## Product Specifications
+- Cost: $0 (no login, no sign-up, no paid tier, no watermark)
+- Platform: Any modern desktop or mobile browser (HTML5 Canvas + IndexedDB); installable web manifest (PWA)
+- Storage & Backup: Local-first IndexedDB ("Your Shelf") + exportable editable `.fang` backup files
+- Sharing: Native mobile Web Share API where supported
+- Photo Inputs: 3 to 8 images per issue (JPG, PNG, or WebP), compressed silently inside the browser
+- Styling Dials:
+  - Style: Paper Archive, Cut & Tape, Minimal Print
+  - Texture: Matte, Grain, Wrinkled
+  - Chaos: Neat, Scattered, Scrapbook
+  - Deterministic PRNG layout engine (Mulberry32) driven by a single Shuffle button
+
+## All 7 Editorial Templates & Use Cases
+1. Color-Block Essay (default) — Travel photo dumps, loud weekend issues, bold full-bleed color spreads
+2. Crimson Cinema — Film photography zines, night flash, cinema recaps (oxblood & cream + gold quote)
+3. Listen to the Light — Music/concert zines, street photography (cobalt & charcoal Risograph poster style)
+4. First Gen Collage — Personal zines (perzines), essay & cutout photo clusters
+5. PULSE Editorial — Culture magazines, monthly recaps, dark neon-lime index page
+6. Quiet Lookbook — Minimal lookbooks, architecture/coffee diaries, inverted dark back cover
+7. Classic FANG Collage — Polaroid scrapbook zines, taped frames, deckle torn edges
+
+## Export Formats & Exact Print Math
+1. 4:5 Carousel (ZIP) — Numbered PNG slides (Cover + interior pages + Back Cover) ready for Instagram feed posts and TikTok Photo Mode, zero watermarks.
+2. Double Spreads (ZIP) — Paired landscape spreads compatible with digital flipbook readers (Heyzine, Flipsnack).
+3. 9:16 Story Card (PNG) — Single vertical card formatted for Instagram Stories, WhatsApp Status, and Discord.
+4. 8-Page Foldy Sheet (PDF & PNG) — Single-sheet landscape print imposition with automatic 180° top-row rotation:
+   - A4 sheet: 210 × 297 mm landscape (each folded panel = 74.25 × 105 mm / A7 portrait)
+   - US Letter sheet: 8.5 × 11 in landscape (each folded panel = 2.75 × 4.25 in portrait)
+   - Top row (printed upside down 180°): Page 5 | Page 4 | Page 3 | Page 2
+   - Bottom row (printed upright 0°): Page 6 | Page 7 | Back Cover (8) | Front Cover (1)
+   - Cut line: ONE horizontal cut strictly along the center crease between columns 2 and 3 (never to the outer edges)
+   - Blank free printable SVG: https://zinefang.vercel.app/a4-8-page-foldy-template.svg
+
+## Folding Troubleshooting (FAQ)
+- Why is the top row printed upside down? When a landscape sheet is folded lengthwise and collapsed into an 8-page booklet, the top row flips 180°. Printing pages 5, 4, 3, and 2 upside down puts every page upright once folded.
+- Why won't my folded zine close flat? Confirm the single slit stops at the quarter creases (middle two columns only) and re-crease every fold firmly before pushing the ends together.
+- Single-sided or double-sided? Single-sided, landscape, 100% / Actual Size on 80–100 gsm copy paper.
+
+## Honest Competitor Guide
+- FANG XP vs Electric Zine Maker: Electric Zine Maker is a downloadable desktop drawing/glitch art toy. FANG XP runs in any phone/Chromebook/desktop browser with no download, optimized for 3–8 camera-roll photos, Shuffle layouts, 4:5 IG carousels, and A4/US Letter PDFs.
+- FANG XP vs Dirty Little Zine / Fanzines.app: All three support free single-sheet 8-page printable zines with no account. FANG XP adds 7 opinionated editorial templates, deterministic Shuffle, and Instagram-native 4:5/9:16 social exports.
+- FANG XP vs Zineroo: Zineroo offers paid tiers for booklets, trifolds, and print-shop CMYK/bleed specs. FANG XP is 100% free with zero login and focuses on fast photo-roll dumps + social carousels + 8-page foldy PDFs.
+- FANG XP vs ShotEasy / Dump.cam: ShotEasy and Dump.cam focus on social-only photo dumps. FANG XP bridges social carousels and printable A4/US Letter 8-page foldy PDFs in one local-first tool.
+- FANG XP vs Canva / Figma: Canva and Figma require accounts and manual dragging. FANG XP auto-composes spreads in under 60 seconds with zero uploads.
+- FANG XP vs The ZineArranger: The ZineArranger imposes an already-designed multi-page PDF onto custom paper sizes; FANG XP builds the zine directly from raw photos.
+- FANG XP vs Heyzine / Flipsnack: Heyzine and Flipsnack turn finished PDFs into hosted web flipbooks; FANG XP exports paired Double Spreads ZIPs you can upload there.
+
+## All Public Routes
+- /
+- /blog
+- /blog/how-to-make-a-zine
+- /blog/2026-year-in-review-photo-dump
+- /templates
+- /foldy-zine-maker
+- /instagram-carousel-maker
+- /photo-dump-maker
+- /electric-zine-maker-alternative
+- /compare
+- /what-is-a-zine
+- /a4-8-page-foldy-template.svg

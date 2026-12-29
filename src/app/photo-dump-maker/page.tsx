@@ -10,14 +10,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free Photo Dump Maker — Scrapbook & Editorial Camera Roll Layouts',
+  title: 'Free Photo Dump Collage Maker (IG, TikTok & Print)',
   description:
-    'Turn 3 to 8 raw camera-roll photos into an editorial photo dump in under 60 seconds. No login, no uploads, 7 magazine templates, 4:5 IG carousels & A4/Letter foldy print.',
+    'Free online photo dump collage maker with no login or watermarks. Turn 3–8 camera-roll shots into 4:5 IG carousels, TikTok slides, or A4/Letter PDF zines.',
   alternates: { canonical: '/photo-dump-maker' },
   openGraph: {
-    title: 'Free Photo Dump Maker — Scrapbook & Editorial Layouts | FANG XP',
+    title: 'Free Photo Dump Collage Maker (IG, TikTok & Print) | FANG XP',
     description:
-      'Skip generic grid apps. Drop 3–8 photos, tap Shuffle, and export crisp 4:5 Instagram dumps, 9:16 stories, double spreads, or printable 8-page zines.',
+      'Skip generic grid apps. Drop 3–8 photos, tap Shuffle, and export crisp 4:5 Instagram dumps, TikTok carousels, 9:16 stories, or printable 8-page PDF zines.',
     url: `${SITE_URL}/photo-dump-maker`,
   },
 };
@@ -137,10 +137,16 @@ export default function PhotoDumpMakerPage() {
           Drop your roll now →
         </Link>
         <Link
+          href="/blog/2026-year-in-review-photo-dump"
+          className="inline-block border-2 border-[#111111] bg-white px-5 py-2.5 font-mono text-xs font-bold text-[#111111] hover:bg-[#f4f0e8]"
+        >
+          2026 recap dump guide
+        </Link>
+        <Link
           href="/templates"
           className="inline-block border-2 border-[#111111] bg-white px-5 py-2.5 font-mono text-xs font-bold text-[#111111] hover:bg-[#f4f0e8]"
         >
-          See all 7 templates
+          Photo dump templates
         </Link>
         <Link
           href="/compare"

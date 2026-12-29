@@ -6,18 +6,19 @@ export const SITE_URL = rawUrl.replace(/\/+$/, '');
 export const SITE_NAME = 'FANG XP';
 export const SITE_TITLE = 'FANG XP — Free Online & Digital Zine Maker (No Login)';
 export const SITE_DESCRIPTION =
-  'Free online zine maker in your browser. Drop 3 to 8 photos, pick a zine template, hit shuffle, and export 4:5 IG carousels, 9:16 stories, or 8-page A4 & US Letter foldy zines.';
+  'Free online zine maker in your browser. Drop 3–8 photos, hit shuffle, export 4:5 IG carousels, 9:16 stories, or 8-page A4 & US Letter PDF zines. No login.';
 export const CANONICAL_DEFINITION =
-  'FANG XP is a free, browser-based digital zine maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 or US Letter 8-page foldy zines with no login or cloud uploads.';
+  'FANG XP is a free, browser-based online zine and photo dump maker that turns 3 to 8 camera-roll photos into styled editorial layouts and exports Instagram 4:5 carousels, 9:16 stories, double spreads, and printable A4 or US Letter 8-page foldy zines (PDF & PNG) with no login, no watermarks, and no cloud uploads.';
 
 export const SEO_FEATURE_LIST = [
   'Drop 3 to 8 photos (JPG, PNG, or WebP) directly from your camera roll',
-  '7 built-in editorial templates including Crimson Cinema, Listen to the Light, First Gen Collage, PULSE Editorial, Color-Block Essay, Quiet Lookbook, and Classic FANG Collage',
+  '7 built-in editorial zine templates including Color-Block Essay, Crimson Cinema, Listen to the Light, First Gen Collage, PULSE Editorial, Quiet Lookbook, and Classic FANG Collage',
   'One-tap deterministic Shuffle layout engine with Style, Texture, and Chaos controls',
-  '4:5 Instagram Carousel export (cover, numbered pages, back cover as PNG ZIP)',
-  'Double Spreads ZIP export for flipbook readers such as Flipsnack',
-  '9:16 vertical Story card PNG export for Instagram Stories and WhatsApp',
-  'Printable A4 and US Letter 8-page foldy mini-zine sheet export (one-sheet print, cut, and fold)',
+  '4:5 Instagram Carousel export (cover, numbered pages, back cover as PNG ZIP, no watermark)',
+  'Double Spreads ZIP export for flipbook readers such as Flipsnack or Heyzine',
+  '9:16 vertical Story card PNG export for Instagram Stories, TikTok Photo Mode, and WhatsApp',
+  'Printable A4 and US Letter 8-page foldy mini-zine sheet export as PDF or PNG (auto-rotated)',
+  'Editable .fang project backup files and native mobile Web Share support',
   '100% local-first in the browser using IndexedDB — no account, no watermark paywall, and no cloud uploads',
 ];
 
@@ -54,20 +55,77 @@ export const CORE_FAQS = [
 
 export const FOLDY_FAQS = [
   {
-    q: 'What paper sizes does the FANG XP foldy zine sheet use?',
-    a: 'FANG XP exports print-ready 8-page foldy layouts for both standard A4 paper (210 × 297 mm) and US Letter paper (8.5 × 11 in) in landscape orientation.',
+    q: 'Can I export my 8-page foldy zine as a printable PDF?',
+    a: 'Yes. In the Export modal under 8-Page Foldy Sheet, you can download either a print-ready PDF or PNG in A4 (210 × 297 mm) or US Letter (8.5 × 11 in) landscape format.',
   },
   {
-    q: 'How do I fold an 8-page one-sheet zine?',
-    a: 'Print the exported sheet landscape at 100% scale, fold in half lengthwise and crosswise into eight panels, make one single slit along the center crease between the two middle panels, fold lengthwise so the slit opens into a diamond, and push the ends together into an 8-page booklet.',
+    q: 'Why is the top row printed upside down on an 8-page zine template?',
+    a: 'When you fold a single landscape sheet lengthwise and collapse it into an 8-page booklet, the top four panels flip 180° relative to the bottom four panels. Printing pages 5, 4, 3, and 2 upside down guarantees every single page lands right-side up once folded.',
   },
   {
-    q: 'Do I need to manually rotate upside-down pages?',
-    a: 'No. FANG XP handles page imposition and rotation automatically when generating the 8-page foldy print sheet, so every page lands upright once folded.',
+    q: 'What size is each page of an 8-page mini zine?',
+    a: 'On standard A4 paper (210 × 297 mm), each folded panel measures 74.25 × 105 mm (A7 portrait). On US Letter paper (8.5 × 11 in), each panel measures 2.75 × 4.25 inches.',
+  },
+  {
+    q: 'Why won’t my folded zine close flat?',
+    a: 'Make sure you cut ONLY along the center horizontal crease between the two middle panels (columns 2 and 3), not to the outer paper edges. Re-crease every fold firmly with a ruler or fingernail before collapsing the diamond center into a booklet.',
+  },
+  {
+    q: 'Should I print single-sided or double-sided? What printer settings work best?',
+    a: 'Print single-sided in landscape orientation at 100% / Actual Size (turn off "Fit to Page" if it shifts the margins, or leave thin borders consistent). Standard 80–100 gsm copy paper folds cleanly; heavy cardstock can crack along the spine.',
   },
   {
     q: 'Can I make both a printable zine and an Instagram carousel from the same issue?',
-    a: 'Yes. Because your issue lives in your browser on Your Shelf, you can export the same photo roll as an A4 or US Letter 8-page foldy print sheet and also download it as a 4:5 Instagram Carousel ZIP or 9:16 Story PNG.',
+    a: 'Yes. Because your issue stays saved locally on Your Shelf (and can be backed up as a .fang file), you can export the exact same roll as an A4 or US Letter PDF foldy sheet and also download a 4:5 Instagram Carousel ZIP or 9:16 Story PNG.',
+  },
+];
+
+export const HOW_TO_MAKE_ZINE_FAQS = [
+  {
+    q: 'How do I make a zine online free without an account?',
+    a: 'Open FANG XP in any mobile or desktop browser, drop 3 to 8 photos (JPG, PNG, or WebP), pick one of 7 zine templates, tap Shuffle until the spread clicks, and export your 4:5 carousel ZIP, 9:16 story PNG, or A4 / US Letter 8-page PDF with zero login.',
+  },
+  {
+    q: 'How long does it take to make a mini zine?',
+    a: 'If you already have 3 to 8 photos on your phone, building and exporting a digital or printable 8-page zine takes under 60 seconds. Printing, making one center cut, and folding adds about 3 minutes.',
+  },
+  {
+    q: 'Can zines be digital instead of printed?',
+    a: 'Yes. Digital zines (e-zines) keep the personal, cut-and-tape pacing of print zines while living as swipeable 4:5 Instagram carousels, 9:16 vertical story collages, paired double spreads, or downloadable PDFs.',
+  },
+  {
+    q: 'Can I save a draft zine and come back to edit it later?',
+    a: 'Yes. FANG XP auto-saves past issues to IndexedDB on Your Shelf inside your browser, and lets you export an editable .fang backup file to move or archive your project anytime.',
+  },
+];
+
+export const ELECTRIC_ALT_FAQS = [
+  {
+    q: 'Is FANG XP a browser alternative to Electric Zine Maker?',
+    a: 'Yes. Electric Zine Maker (by alienmelon) is a free downloadable desktop art toy known for drawing, smudging, and glitch effects. FANG XP runs directly in any phone, Chromebook, or desktop browser with no download—focused on turning 3 to 8 camera-roll photos into editorial zines, 4:5 Instagram carousels, and A4 or US Letter 8-page PDFs.',
+  },
+  {
+    q: 'Does FANG XP work on iPhone, Android, and Chromebooks?',
+    a: 'Yes. Because FANG XP runs 100% in the browser using HTML5 Canvas and IndexedDB, you do not need Windows, macOS, or an app install—making it easy for classrooms, libraries, and mobile photo dumps.',
+  },
+  {
+    q: 'Which tool should I pick: Electric Zine Maker or FANG XP?',
+    a: 'Pick Electric Zine Maker when you want to paint, doodle, and glitch illustrations on a desktop computer. Pick FANG XP when you are starting from phone photos and want fast auto-composition, Shuffle layouts, social carousel ZIPs, and instant A4/US Letter print PDFs with no login.',
+  },
+];
+
+export const YEAR_IN_REVIEW_FAQS = [
+  {
+    q: 'How many photos make a good year-in-review photo dump?',
+    a: 'Between 3 and 8 photos is the sweet spot for a tight recap—enough to tell a story (opening highlight, quiet middle shots, and a closing moment) without turning your carousel into clutter.',
+  },
+  {
+    q: 'Can I post a FANG XP recap on both Instagram and TikTok Photo Mode?',
+    a: 'Yes. Export the 4:5 Carousel ZIP (numbered PNGs with no watermark) for Instagram feed posts and TikTok Photo Mode slideshows, or export the 9:16 Story PNG for Stories and WhatsApp Status.',
+  },
+  {
+    q: 'Can I print my 2026 recap as a keepsake booklet for friends?',
+    a: 'Yes. Switch to the 8-Page Foldy Sheet tab inside Export to download your 2026 recap as an auto-rotated A4 or US Letter PDF—print one sheet, cut once, and hand it straight to friends.',
   },
 ];
 
@@ -342,6 +400,39 @@ export function buildHowToJsonLd(opts: {
       name: s.name,
       text: s.text,
     })),
+  };
+}
+
+export function buildArticleJsonLd(opts: {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished?: string;
+  dateModified?: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: opts.headline,
+    description: opts.description,
+    url: `${SITE_URL}${opts.path}`,
+    mainEntityOfPage: `${SITE_URL}${opts.path}`,
+    image: `${SITE_URL}/og-image.jpg`,
+    datePublished: opts.datePublished ?? '2026-12-29',
+    dateModified: opts.dateModified ?? '2026-12-29',
+    author: {
+      '@type': 'Person',
+      name: 'Subash Bhatta',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/icon-512.png`,
+      },
+    },
   };
 }
 

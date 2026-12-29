@@ -5,16 +5,26 @@ import { ZINE_TEMPLATES } from '@/lib/zine-templates';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free Zine Templates — 7 Editorial & Photo Dump Layouts',
+  title: 'Free Zine Templates & Photo Dump Layouts (7 Styles)',
   description:
-    'Browse 7 free zine templates in FANG XP—Crimson Cinema, Listen to the Light, First Gen Collage, PULSE Editorial, Color-Block Essay, Quiet Lookbook, and Classic FANG Collage.',
+    '7 free zine templates & photo dump templates for 3–8 photos. Build film, travel, collage, or essay zines and export 4:5 IG carousels or A4/Letter PDFs.',
   alternates: { canonical: '/templates' },
   openGraph: {
-    title: 'Free Zine Templates — 7 Editorial & Photo Dump Layouts | FANG XP',
+    title: 'Free Zine Templates & Photo Dump Layouts | FANG XP',
     description:
-      'Auto-composed zine templates for 3 to 8 camera-roll photos. Export 4:5 Instagram carousels, 9:16 stories, double spreads, or A4 & US Letter foldy sheets.',
+      'Auto-composed zine templates and photo dump templates for 3 to 8 camera-roll photos. Export 4:5 IG carousels, 9:16 stories, or A4 & US Letter PDFs.',
     url: `${SITE_URL}/templates`,
   },
+};
+
+const TEMPLATE_USE_CASES: Record<string, string> = {
+  'monster-crimson': 'Film photography zine · Night flash · Cinema recap',
+  'cobalt-riso': 'Music / concert zine · Street photography · Risograph poster',
+  'first-gen': 'Personal zine (perzine) · Essay & collage · Family/heritage dump',
+  'pulse-mag': 'Culture magazine · Monthly recap · Sharp editorial photo dump',
+  'color-block': 'Travel photo dump · Loud weekend issue · Default template',
+  'home-lookbook': 'Minimal lookbook · Architecture / coffee diary · Design portfolio',
+  'classic-collage': 'Polaroid scrapbook zine · Cut & tape · Messy camera-roll dump',
 };
 
 const TEMPLATE_FAQS = [
@@ -68,6 +78,11 @@ export default function TemplatesPage() {
               </div>
               <h2 className="mt-3 font-serif text-2xl leading-tight text-[#111111]">{tpl.name}</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#333]">{tpl.description}</p>
+              {TEMPLATE_USE_CASES[tpl.id] && (
+                <p className="mt-2.5 font-mono text-[11px] text-[#5b5a52]">
+                  Best for: {TEMPLATE_USE_CASES[tpl.id]}
+                </p>
+              )}
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-[#ccc6b8] pt-3">
               <div className="flex items-center gap-1.5" aria-label={`${tpl.name} palette`}>

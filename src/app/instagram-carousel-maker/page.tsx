@@ -10,12 +10,12 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free Instagram Carousel Maker — 4:5 Photo Dump & Story Export',
+  title: 'Free Instagram Carousel Maker Online (No Watermark)',
   description:
-    'Free online Instagram carousel maker. Turn 3 to 8 camera-roll photos into an editorial 4:5 carousel ZIP or 9:16 Story PNG in under 60 seconds—no login, no uploads.',
+    'Free online Instagram carousel maker with no watermark and no app install. Drop 3–8 photos, hit Shuffle, export 4:5 carousel ZIPs or 9:16 story collages.',
   alternates: { canonical: '/instagram-carousel-maker' },
   openGraph: {
-    title: 'Free Instagram Carousel Maker — 4:5 Photo Dump & Story Export | FANG XP',
+    title: 'Free Instagram Carousel Maker Online (No Watermark) | FANG XP',
     description:
       'Skip manual dragging in Canva. Drop 3–8 photos, hit Shuffle, and export crisp 4:5 carousel slides or a 9:16 story card locally in your browser.',
     url: `${SITE_URL}/instagram-carousel-maker`,
@@ -69,9 +69,11 @@ export default function InstagramCarouselMakerPage() {
         Turn a photo dump into a 4:5 Instagram carousel in under 60 seconds.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
-        Dragging photos around Canva or Figma takes twenty minutes. FANG XP auto-composes 3 to 8
-        photos into an editorial magazine spread right in your browser, then exports crisp 4:5
-        carousel slides (ZIP) and 9:16 Story cards (PNG) with no login and no cloud uploads.
+        Dragging photos around Canva or Figma takes twenty minutes. FANG XP is a{' '}
+        <strong>free online Instagram carousel maker without watermarks</strong>, app installs, or
+        login walls. Drop 3 to 8 photos in your mobile or desktop browser, hit Shuffle, and export
+        numbered 4:5 PNG slides (also ready for TikTok Photo Mode) or a 9:16 Instagram story
+        collage—plus share directly with native Web Share on mobile.
       </p>
 
       <section className="mt-8 border-t-2 border-[#111111] pt-6">

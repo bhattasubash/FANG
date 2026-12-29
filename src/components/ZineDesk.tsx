@@ -236,6 +236,9 @@ export default function ZineDesk({
             <Link href="/compare" className="underline underline-offset-2 hover:text-[#111]">
               Compare
             </Link>
+            <Link href="/blog" className="underline underline-offset-2 hover:text-[#111]">
+              Guides &amp; Blog
+            </Link>
             <Link href="/what-is-a-zine" className="underline underline-offset-2 hover:text-[#111]">
               FAQ &amp; History
             </Link>

@@ -10,14 +10,14 @@ import {
 } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: '8 Page Zine Template — Free A4 & US Letter Foldy Maker',
+  title: '8 Page Zine Template PDF — Free A4 & US Letter Foldy Maker',
   description:
-    'Free 8 page zine template & online foldy zine maker for A4 and US Letter paper. Auto-rotation, blank SVG cut-and-fold map, no login, and no cloud uploads.',
+    'Free 8 page zine template PDF & online maker for A4 and US Letter. Print zine online with auto-rotation, blank SVG cut-and-fold map, no login or uploads.',
   alternates: { canonical: '/foldy-zine-maker' },
   openGraph: {
-    title: '8 Page Zine Template — Free A4 & US Letter Foldy Maker | FANG XP',
+    title: '8 Page Zine Template PDF — Free A4 & US Letter Foldy Maker | FANG XP',
     description:
-      'Turn 3 to 8 photos into a print-ready 8 page zine booklet on A4 or US Letter paper with automatic page rotation, plus 4:5 IG carousels from the same issue.',
+      'Turn 3 to 8 photos into a print-ready 8 page zine PDF or PNG on A4 or US Letter paper with automatic page rotation, plus 4:5 IG carousels.',
     url: `${SITE_URL}/foldy-zine-maker`,
   },
 };
@@ -77,9 +77,14 @@ export default function FoldyZineMakerPage() {
         Free 8 page zine template &amp; A4 / US Letter foldy maker.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#333]">
-        No InDesign, no manual upside-down math, and no sign-up. FANG XP auto-arranges and rotates
-        your pages onto a single A4 or US Letter print sheet—and lets you export the exact same
-        issue as a 4:5 Instagram Carousel ZIP or 9:16 Story card.
+        No InDesign, no manual upside-down math, and no sign-up. Print your zine online by
+        exporting a single-sheet <strong>PDF or PNG</strong> in <strong>A4</strong> (210 × 297 mm;
+        each folded page is 74.25 × 105 mm / A7) or <strong>US Letter</strong> (8.5 × 11 in; each
+        folded page is 2.75 × 4.25 in). Looking for the full walkthrough? Read{' '}
+        <Link href="/blog/how-to-make-a-zine" className="underline hover:text-[#ff4d00]">
+          how to make a zine online free
+        </Link>
+        .
       </p>
 
       <section className="mt-8 border-t-2 border-[#111111] pt-6">

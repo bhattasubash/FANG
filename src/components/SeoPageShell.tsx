@@ -14,9 +14,9 @@ const NAV_LINKS = [
   { href: '/templates', label: 'Templates' },
   { href: '/photo-dump-maker', label: 'Photo Dump' },
   { href: '/instagram-carousel-maker', label: 'IG Carousel' },
-  { href: '/foldy-zine-maker', label: 'Foldy Guide' },
+  { href: '/foldy-zine-maker', label: 'Foldy PDF' },
   { href: '/compare', label: 'Compare' },
-  { href: '/what-is-a-zine', label: 'What Is a Zine?' },
+  { href: '/blog', label: 'Blog' },
 ];
 
 export default function SeoPageShell({
@@ -111,6 +111,15 @@ export default function SeoPageShell({
             </Link>
             <Link href="/compare" className="underline underline-offset-4 hover:text-[#ff4d00]">
               Compare Tools
+            </Link>
+            <Link
+              href="/electric-zine-maker-alternative"
+              className="underline underline-offset-4 hover:text-[#ff4d00]"
+            >
+              Electric Zine Alt
+            </Link>
+            <Link href="/blog" className="underline underline-offset-4 hover:text-[#ff4d00]">
+              Blog &amp; Guides
             </Link>
             <Link
               href="/what-is-a-zine"
