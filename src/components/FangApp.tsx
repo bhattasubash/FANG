@@ -441,6 +441,22 @@ export default function FangApp() {
         ))}
       </nav>
 
+      {/* NxGn Tools verification badge (top-right desktop sky) */}
+      <aside aria-label="Featured listing" className="fixed right-4 top-4 z-10 hidden sm:block">
+        <a
+          href="https://www.nxgntools.com/tools/fang-xp?utm_source=fang-xp"
+          target="_blank"
+          rel="noopener"
+          style={{ display: 'inline-block', width: 'auto' }}
+        >
+          <img
+            src="https://www.nxgntools.com/api/embed/fang-xp?type=LAUNCHING_SOON_ON"
+            alt="Launching soon on NxGn Tools"
+            style={{ height: '48px', width: 'auto' }}
+          />
+        </a>
+      </aside>
+
       {/* Active Centered Window Stage */}
       <main
         className="pointer-events-none fixed inset-0 bottom-10 z-20 flex items-center justify-center p-3 sm:p-6 md:pl-[104px]"

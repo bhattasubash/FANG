@@ -83,6 +83,20 @@ export default function SeoPageShell({
             <div className="mt-3">
               <SupportActions />
             </div>
+            <div className="mt-4">
+              <a
+                href="https://www.nxgntools.com/tools/fang-xp?utm_source=fang-xp"
+                target="_blank"
+                rel="noopener"
+                style={{ display: 'inline-block', width: 'auto' }}
+              >
+                <img
+                  src="https://www.nxgntools.com/api/embed/fang-xp?type=LAUNCHING_SOON_ON"
+                  alt="Launching soon on NxGn Tools"
+                  style={{ height: '48px', width: 'auto' }}
+                />
+              </a>
+            </div>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
             <Link href="/" className="underline underline-offset-4 hover:text-[#ff4d00]">
